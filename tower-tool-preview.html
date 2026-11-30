@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- プレビュー用に生成された単一ファイル。直接編集しないこと。
-     再生成: node build/pipeline/build-preview.mjs（生成元は build/app/ と build/data/） -->
+     再生成: node build/pipeline/build-preview.mjs（生成元は build/app/ と build/app/data/） -->
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -342,7 +342,11 @@ input, textarea, select { font-size: 16px; }
 .sb-card { text-align: left; width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; box-shadow: none; }
 .sb-card-head { display: flex; align-items: center; gap: 8px; }
 .sb-card-next { font-size: 16px; color: var(--muted); padding-top: 2px; }
-.sb-card-row { display: flex; justify-content: space-between; gap: 8px; padding: 1px 0 0 4px; font-size: 16px; }
+/* 疲労メンバーの行: 顔・名前・段階をひとかたまりにして中央寄せ
+   （2026-11-27 マスター依頼。従来は space-between で顔が左端・
+   段階が右端に散って遠すぎた。コンディション表の .cond-row と
+   同じ中央寄せ・同じ間隔 8px に揃える）。 */
+.sb-card-row { display: flex; justify-content: center; gap: 8px; padding: 1px 0 0; font-size: 16px; }
 .sb-card-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sb-card-stage { font-weight: 700; white-space: nowrap; }
 .sb-card-none { color: var(--muted); font-size: 16px; padding-top: 2px; }
@@ -1207,7 +1211,7 @@ input, textarea, select { font-size: 16px; }
 /* マップのマス: 種類の色（地・枠・アイコン・ラベル）と状態の見分け
    解放済み=種類の色が full / 未解放=灰色の破線（種類の色は出さない） /
    処理済み=完全にグレーアウトして沈める（「済」ピルは廃止） /
-   次に処理できるマス=金の枠が点滅する */
+   解放可能なマス=菫の枠が点滅する（候補全部。2026-11-27 案A） */
 .square.sq-battle { border-color: rgba(229, 62, 62, 0.55); background: rgba(229, 62, 62, 0.13); }
 .square.sq-battle .sq-label, .square.sq-battle .sq-icon { color: #f2a49d; }
 .square.sq-boss { border-color: var(--sq-boss); background: rgba(131, 71, 124, 0.25); }
@@ -1739,6 +1743,30 @@ input, textarea, select { font-size: 16px; }
 .reishou-marks { display: block; margin-top: 2px; }
 .reishou-marks .reishou-mark { margin-left: 0; margin-right: 3px; }
 .reishou-marks .reishou-mark:last-child { margin-right: 0; }
+/* 系譜の発動表示（2026-11-29）: 印の行と同じ作法で「霊宝 n/4」の
+   下に出す。発動の事実が色と太さで読めるようにし、タップできる
+   時はその旨を下線で示す。 */
+.reishou-lineage-line {
+  display: block; margin-top: 2px; font-size: 12px; font-weight: 800;
+  color: var(--main-bright);
+}
+.reishou-lineage-line.tappable { text-decoration: underline; cursor: pointer; }
+/* 霊宝ピッカーの系譜の集計（2026-11-29）: 枠チップの下の常時固定
+   側に出す。発動中の行だけボタン（効果文への入口）。 */
+.reishou-lineage-tally { display: block; margin-top: 6px; }
+.lineage-tally-row {
+  display: block; width: 100%; text-align: left;
+  font-size: 12px; color: var(--muted); padding: 2px 0;
+}
+button.lineage-tally-row.active {
+  color: var(--main-bright); font-weight: 800; cursor: pointer;
+  background: none; border: none; text-decoration: underline;
+}
+/* 系譜の効果文シート（2026-11-29）。 */
+.lineage-info-state { font-size: 16px; font-weight: 800; margin: 6px 0; }
+.lineage-info-effect { font-size: 16px; margin: 6px 0; }
+.lineage-info-lv { font-size: 12px; color: var(--muted); }
+.lineage-info-current { font-weight: 800; }
 .reishou-spd-note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
 /* 霊宝名は単語の途中で割らない（入りきらない時は名前ごと次の行へ）。 */
 .reishou-spd-note-name { white-space: nowrap; }
@@ -1882,12 +1910,7 @@ input, textarea, select { font-size: 16px; }
 .hbomb-head .build-section-title { margin: 0; flex: 1; padding: 6px 10px; }
 .hbomb-omakase-btn { background: var(--main); color: var(--main-text); border-color: var(--main); font-weight: 700; }
 .hbomb-reset-btn { font-size: 12px; }
-.hbomb-tabs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
-.hbomb-tab.on { background: rgba(152, 124, 193, 0.28); color: #e9e2fa; border-color: rgba(152, 124, 193, 0.55); font-weight: 700; }
-.hbomb-turnbox { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }
-.hbomb-control-label { font-size: 16px; color: var(--muted); }
-.hbomb-chip.on { background: rgba(152, 124, 193, 0.28); color: #e9e2fa; border-color: rgba(152, 124, 193, 0.55); font-weight: 700; }
-.hbomb-field { display: flex; flex-direction: column; gap: 6px; }
+.hbomb-field { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .hbomb-row { display: flex; gap: 6px; }
 .hbomb-enemy { flex: 1 1 0; min-width: 0; background: var(--surface-muted); border-radius: 8px; padding: 4px 6px; }
 .hbomb-enemy.is-target { border-color: var(--main); box-shadow: 0 0 0 1px var(--main); }
@@ -1905,6 +1928,7 @@ input, textarea, select { font-size: 16px; }
 .hbomb-bomb.kind-heavy { border-color: var(--border); color: var(--text); }
 .hbomb-bomb.kind-ren { border-color: var(--main); color: var(--main-bright); }
 .hbomb-bomb.boosted { background: rgba(240, 112, 112, 0.16); }
+.hbomb-bomb.hypo { border-style: dashed; }
 .hbomb-debuffs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .hbomb-debuff { font-size: 12px; font-weight: 700; padding: 2px 6px; border-radius: 999px; border: 1px solid #83477c; color: #83477c; background: transparent; }
 .hbomb-debuff-popup { display: flex; flex-direction: column; gap: 6px; }
@@ -1919,13 +1943,19 @@ input, textarea, select { font-size: 16px; }
 .hbomb-popup-item-remove { font-size: 16px; font-weight: 700; color: var(--text); flex: 0 0 auto; }
 .hbomb-factor { font-size: 16px; font-weight: 600; margin: 6px 0 0; }
 .hbomb-steps { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
-.hbomb-step-turn { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
 .hbomb-step { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 16px; }
 .hbomb-step.ng { border-color: var(--bad); }
-.hbomb-step-note { font-size: 12px; color: var(--main-bright); }
+.hbomb-step-no { font-size: 16px; font-weight: 700; color: var(--main-bright); flex: 0 0 auto; }
+.hbomb-step-body { display: flex; flex-direction: column; gap: 0; flex: 1; min-width: 0; }
+.hbomb-step-label { font-size: 16px; }
+.hbomb-step-move { font-size: 12px; color: var(--main-bright); }
 .hbomb-step-ng { font-size: 12px; color: var(--bad); }
-.hbomb-clock { font-size: 16px; font-weight: 600; margin: 6px 0 0; }
-.hbomb-clock.ng { color: var(--bad); }
+.hbomb-step-weight { font-size: 12px; color: var(--muted); flex: 0 0 auto; }
+.hbomb-conclusion { font-size: 16px; font-weight: 700; margin: 8px 0 0; }
+.hbomb-hypo { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.hbomb-hypo-label { font-size: 12px; color: var(--muted); }
+.hbomb-hypo-input { width: 5em; font-size: 16px; }
+.hbomb-hypo-btn { font-size: 16px; font-weight: 700; }
 .hbomb-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .hbomb-action { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 8px; flex: 1 1 44%; min-width: 0; }
 .hbomb-action.disabled { opacity: 0.45; }
@@ -1961,6 +1991,7 @@ input, textarea, select { font-size: 16px; }
 .kyoen-chip-label { font-size: 12px; font-weight: 700; white-space: nowrap; }
 .kyoen-chip-sub { font-size: 12px; color: var(--muted); white-space: nowrap; }
 .kyoen-terrain { font-size: 16px; font-weight: 600; margin: 8px 0 0; }
+.kyoen-terrain-note { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 .kyoen-event { font-size: 16px; font-weight: 600; margin: 6px 0 0; }
 .kyoen-reserve { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
 /* 敷き直しの選択肢は折り返さず1行の横スクロールにして、区画の
@@ -72645,6 +72676,11 @@ window.__PREVIEW_DATA__ = {
       "pctMax": 26,
       "source": "メイジマーマン"
     },
+    "orb_547": {
+      "pct": 24,
+      "pctMax": 34,
+      "source": "ラビン・フッド"
+    },
     "orb_084": {
       "pct": 6,
       "pctMax": 14,
@@ -72669,6 +72705,11 @@ window.__PREVIEW_DATA__ = {
       "pct": 14,
       "pctMax": 34,
       "source": "エンキドゥ"
+    },
+    "orb_601": {
+      "pct": 24,
+      "pctMax": 34,
+      "source": "カトルスの幻影"
     },
     "orb_526": {
       "pct": 12,
@@ -108605,6 +108646,170 @@ window.__PREVIEW_DATA__ = {
       },
       "size": "小",
       "lineagePoints": null
+    }
+  ]
+}
+,
+"lineages.v1.json": {
+  "kind": "lineages",
+  "version": 1,
+  "note": "系譜の定義（効果文・対応スタイル）。corpus-reishou/_lineages.json（正本）から生成（build/pipeline/generate-lineages.mjs）。発動条件は同系譜3つ以上 かつ 系譜ポイント合計が Lv1=30p以上 / Lv2=65p以上（マスター提示の仕様 2026-11-29）。同時に発動できる系譜は1つ。判定は js/mechanics.js の lineageLevel / activeLineage が持つ。styles はその系譜が発動できるメギドのスタイル。",
+  "rule": {
+    "minCount": 3,
+    "lv1Points": 30,
+    "lv2Points": 65
+  },
+  "lineages": [
+    {
+      "name": "猛撃",
+      "lv1": "戦闘開始から1ターンの間、自身のスキルフォトンが強化される",
+      "lv2": "攻撃力が20%上昇する効果が追加",
+      "styles": [
+        "ラッシュ"
+      ],
+      "notes": "スキル強化は強化解除される。心深圏の初期束縛バトルルールでも有効。攻撃力上昇は特性扱いで永続。"
+    },
+    {
+      "name": "一心",
+      "lv1": "自身の点穴上限が+20される",
+      "lv2": "自身の点穴上限が+40される",
+      "styles": [
+        "ラッシュ"
+      ],
+      "notes": "点穴120での追加ダメージは28800。点穴140での追加ダメージは39200。"
+    },
+    {
+      "name": "滅丸",
+      "lv1": "バレット消費数が多いほど、ダメージが上昇する（最大20%）",
+      "lv2": "ダメージ上昇の上限が30%に強化",
+      "styles": [
+        "ラッシュ"
+      ],
+      "notes": "発動者の累計消費数×2%。ダメージ上昇効果はバレットを消費しない攻撃にも乗る。"
+    },
+    {
+      "name": "勇将",
+      "lv1": "毎ターン終了時、敵単体に攻撃力1倍の1回ダメージ。コロッセオ中、攻撃力が10%上昇",
+      "lv2": "攻撃力上昇効果が20%に増加",
+      "styles": [
+        "ラッシュ"
+      ],
+      "notes": "毎ターン終了時の攻撃は非コロッセオ中でも発動し、点穴が乗る。発動タイミングはリザーブやターン終了時特性と同じ。"
+    },
+    {
+      "name": "剛堅",
+      "lv1": "戦闘開始時、自身に回数バリア（1回）。さらに毎ターン終了時、HPが5%回復",
+      "lv2": "回数バリアが2回に増加",
+      "styles": [
+        "カウンター"
+      ],
+      "notes": "回数バリアは強化解除される。"
+    },
+    {
+      "name": "廻天",
+      "lv1": "HP最大の味方を回復する行動時、2ターンの間、対象の攻撃力と防御力を10%上昇させる",
+      "lv2": "攻防上昇効果が15%に増加",
+      "styles": [
+        "カウンター"
+      ],
+      "notes": "フォトン強化やMEの影響を受ける。1人が複数の技・オーブで回復しても、バフは累積せず上書きされる。"
+    },
+    {
+      "name": "狂勇",
+      "lv1": "自身のHPが50%以下のとき、攻撃力が20%上昇する",
+      "lv2": "攻撃力上昇効果が30%に増加",
+      "styles": [
+        "カウンター"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "烈火",
+      "lv1": "火ダメージが20%上昇する",
+      "lv2": "火ダメージが40%上昇する",
+      "styles": [
+        "バースト"
+      ],
+      "notes": "ダメージ補正枠。"
+    },
+    {
+      "name": "連鎖",
+      "lv1": "フォトン使用時、チェイン中なら自身のスキルフォトンが強化される",
+      "lv2": "チェイン中、攻撃力が20%上昇する効果が追加",
+      "styles": [
+        "バースト"
+      ],
+      "notes": "束縛中でも有効。"
+    },
+    {
+      "name": "地裂",
+      "lv1": "破断ダメージが20％上昇する",
+      "lv2": "破断ダメージが40％上昇する",
+      "styles": [
+        "バースト"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "轟雷",
+      "lv1": "雷ダメージが20%上昇する",
+      "lv2": "雷ダメージが40%上昇する",
+      "styles": [
+        "カウンター",
+        "バースト"
+      ],
+      "notes": "ダメージ補正枠。"
+    },
+    {
+      "name": "水心",
+      "lv1": "ハイドロボムが付与されている敵から受けるダメージを15%軽減する",
+      "lv2": "ダメージ軽減が20%に増加し、自然回復5％が追加",
+      "styles": [
+        "ラッシュ",
+        "バースト"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "回生",
+      "lv1": "戦闘不能時、ソウルを5つ消費し、一度だけ最大HPの5%で蘇生する",
+      "lv2": "効果発動時のソウル消費数が4つに低下",
+      "styles": [
+        "カウンター",
+        "バースト"
+      ],
+      "notes": "強化解除されない。自身の戦闘不能と同時にソウルが必要数溜まった場合でも、自動蘇生は発動する。"
+    },
+    {
+      "name": "類型",
+      "lv1": "自身の装備するオーブの種族表示で最も左に表示された種族から受けるダメージを15%軽減する",
+      "lv2": "ダメージ軽減効果が20%に増加",
+      "styles": [
+        "ラッシュ",
+        "カウンター",
+        "バースト"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "光芒",
+      "lv1": "光子ダメージが20%上昇する",
+      "lv2": "光子ダメージが40%上昇する",
+      "styles": [
+        "ラッシュ",
+        "バースト"
+      ],
+      "notes": ""
+    },
+    {
+      "name": "寄生",
+      "lv1": "毎ターン終了時、HPが5%回復（自身が弱体付与に成功するたび+1%され、最大10%まで上昇）。さらに30%の確率で自身が付与する弱体のターンを+1する",
+      "lv2": "弱体ターン+1の発動率が40%に増加",
+      "styles": [
+        "ラッシュ",
+        "カウンター"
+      ],
+      "notes": "強化解除されない。回復量上昇後、弱体付与しないターンを挟んでも回復量は上昇したまま。"
     }
   ]
 }
@@ -269846,6 +270051,13 @@ window.__PREVIEW_DATA__ = {
       loadReishou() {
         return load(`reishou.v${DATA_VERSION}.json`);
       },
+      // 系譜の定義（系譜名 → Lv1/Lv2の効果文・対応スタイル・注記。
+      // 正本は corpus-reishou/_lineages.json、生成は
+      // pipeline/generate-lineages.mjs）。発動の判定そのものは
+      // mechanics.js が持ち、ここは効果文を引くためだけに読む。
+      loadLineages() {
+        return load(`lineages.v${DATA_VERSION}.json`);
+      },
       // 著述データ（M4。ボスは著述＋Wiki照合済み、通常敵も同形式）。
       // 著述のある敵では導出より著述を正とする。
       loadBossTactics() {
@@ -270748,6 +270960,11 @@ window.__PREVIEW_DATA__ = {
     const onPath = sorted.find((id) => total != null && fromStart.has(id) && fromBoss.has(id) && fromStart.get(id) + fromBoss.get(id) === total);
     return onPath || sorted[0];
   }
+  function nextSquareIds(structure, cleared, floor) {
+    const fd = floorData(structure, floor);
+    if (!fd) return [];
+    return Object.keys(fd.squares).filter((id) => fd.squares[id].type !== "start" && squareState(structure, cleared, id) === "open");
+  }
 
   // build/app/js/records.js
   var TENDENCY_MIN_BATTLES = 3;
@@ -271359,7 +271576,8 @@ window.__PREVIEW_DATA__ = {
       mapScrollMem = { floor: floorKey, left };
     });
   }
-  function renderMap(root, { floorEntry, adjacency, states, viewOnly, onTapSquare, nextId = null }) {
+  function renderMap(root, { floorEntry, adjacency, states, viewOnly, onTapSquare, nextId = null, nextIds = null }) {
+    const blinkIds = nextIds != null ? new Set(nextIds) : nextId != null ? /* @__PURE__ */ new Set([nextId]) : null;
     clear(root);
     const wrap = el("div", "map-wrap");
     const grid = floorEntry.layoutGrid;
@@ -271418,6 +271636,7 @@ window.__PREVIEW_DATA__ = {
     gridEl.style.gridTemplateRows = `repeat(${rows}, 56px)`;
     let startCell = null;
     let nextCell = null;
+    let firstBlinkCell = null;
     for (const [id, p] of pos) {
       const def = floorEntry.squares[id];
       const state = states.get(id) || "locked";
@@ -271426,7 +271645,7 @@ window.__PREVIEW_DATA__ = {
         const styleCls = { R: " sqr-rush", C: " sqr-counter", B: " sqr-burst" }[def.style];
         if (styleCls) subCls += styleCls;
       }
-      const isNext = nextId != null && id === nextId && state === "open";
+      const isNext = blinkIds != null && blinkIds.has(id) && state === "open";
       const cell = el("button", `square sq-${def.type}${subCls} state-${state}${viewOnly ? " view-only" : ""}${isNext ? " sq-next" : ""}`);
       cell.style.gridColumn = String(p.col + 1);
       cell.style.gridRow = String(p.row + 1);
@@ -271437,9 +271656,11 @@ window.__PREVIEW_DATA__ = {
       if (subText) cell.append(el("span", "sq-sub", subText));
       cell.addEventListener("click", () => onTapSquare(id));
       if (def.type === "start") startCell = cell;
-      if (isNext) nextCell = cell;
+      if (id === nextId && state === "open") nextCell = cell;
+      if (isNext && !firstBlinkCell) firstBlinkCell = cell;
       gridEl.append(cell);
     }
+    if (!nextCell) nextCell = firstBlinkCell;
     stage.append(gridEl);
     scroller.append(stage);
     wrap.append(scroller);
@@ -274962,11 +275183,11 @@ window.__PREVIEW_DATA__ = {
     return mediaListForVia(via).map((m) => m.label).join("・");
   }
   function detailEffectLabel(effectId, effectName) {
-    if (effectId === "resist:any") return "全状態異常耐性";
     return methodShortLabel(effectId, effectName);
   }
   function methodShortLabel(effectId, effectName) {
     if (!effectId) return effectName || "";
+    if (effectId === "resist:any") return "全ての状態異常に対する耐性";
     if (effectId.startsWith("resist:")) return `${effectId.slice("resist:".length)}耐性`;
     if (effectId.startsWith("inflict:")) return `${effectId.slice("inflict:".length)}付与`;
     if (effectId.startsWith("bonus:race:")) return `${effectId.slice("bonus:race:".length)}特効`;
@@ -277063,7 +277284,6 @@ window.__PREVIEW_DATA__ = {
       if (r.kind === "threat" || r.kind === "overall") {
         for (const m of r.means || []) {
           if (!m) continue;
-          if (m.effectId === "resist:any") return "全状態異常耐性";
           const label = methodShortLabel(m.effectId, m.effectName);
           if (label) return label;
         }
@@ -277565,20 +277785,43 @@ window.__PREVIEW_DATA__ = {
     }
     return lines;
   }
-  function lineageLevel(totalPoints) {
-    if (typeof totalPoints !== "number" || totalPoints < 10) return 0;
-    return totalPoints >= 20 ? 2 : 1;
+  var LINEAGE_MIN_COUNT = 3;
+  var LINEAGE_LV1_POINTS = 30;
+  var LINEAGE_LV2_POINTS = 65;
+  function lineageLevel(count, totalPoints) {
+    if (typeof count !== "number" || typeof totalPoints !== "number") return 0;
+    if (count < LINEAGE_MIN_COUNT) return 0;
+    if (totalPoints >= LINEAGE_LV2_POINTS) return 2;
+    if (totalPoints >= LINEAGE_LV1_POINTS) return 1;
+    return 0;
+  }
+  function lineageTallies(equipped) {
+    const byName = /* @__PURE__ */ new Map();
+    for (const r of equipped || []) {
+      if (!r || !r.lineage) continue;
+      const cur = byName.get(r.lineage) || { lineage: r.lineage, count: 0, points: 0 };
+      cur.count += 1;
+      if (typeof r.lineagePoints === "number") cur.points += r.lineagePoints;
+      byName.set(r.lineage, cur);
+    }
+    return [...byName.values()].sort((a, b) => b.count - a.count || b.points - a.points);
   }
   function lineageBonusOf(equipped, lineageName) {
-    let points = 0;
-    let found = false;
-    for (const r of equipped || []) {
-      if (!r || r.lineage !== lineageName) continue;
-      found = true;
-      if (typeof r.lineagePoints === "number") points += r.lineagePoints;
+    const t = lineageTallies(equipped).find((x) => x.lineage === lineageName);
+    if (!t) return { level: 0, points: 0, count: 0 };
+    return { level: lineageLevel(t.count, t.points), points: t.points, count: t.count };
+  }
+  function activeLineage(equipped, style, stylesByLineage) {
+    for (const t of lineageTallies(equipped)) {
+      const level = lineageLevel(t.count, t.points);
+      if (level === 0) continue;
+      if (stylesByLineage && style) {
+        const styles = stylesByLineage.get(t.lineage);
+        if (Array.isArray(styles) && !styles.includes(style)) continue;
+      }
+      return { name: t.lineage, level, points: t.points, count: t.count };
     }
-    if (!found) return { level: 0, points: 0 };
-    return { level: lineageLevel(points), points };
+    return null;
   }
   function isshinCapBonus(equipped) {
     const { level } = lineageBonusOf(equipped, "一心");
@@ -278784,7 +279027,6 @@ window.__PREVIEW_DATA__ = {
   var MAX_BOMBS_PER_ENEMY = 3;
   var REN_MULT_CAP = 50;
   var REN_COUNT_CAP = 30;
-  var HANDS_PER_TURN = 5;
   var KIND_LABEL = { fast: "速", heavy: "重", ren: "錬" };
   var bombKindLabel = (kind) => KIND_LABEL[kind] || kind;
   function rowOfEnemy(e) {
@@ -278932,28 +279174,26 @@ window.__PREVIEW_DATA__ = {
     out.level = snap.lv;
     return out;
   }
-  function activeDebuffs(enemy, atTurn = null) {
-    const list = enemy.debuffs || [];
-    if (typeof atTurn !== "number") return list;
-    return list.filter((d) => d.appliedTurn <= atTurn && atTurn < d.appliedTurn + d.turns);
+  function activeDebuffs(enemy) {
+    return enemy.debuffs || [];
   }
-  function defDownTotal(enemy, atTurn = null) {
-    return activeDebuffs(enemy, atTurn).filter((d) => d.type === "防御力低下").reduce((s, d) => s + (d.pct || 0), 0);
+  function defDownTotal(enemy) {
+    return activeDebuffs(enemy).filter((d) => d.type === "防御力低下").reduce((s, d) => s + (d.pct || 0), 0);
   }
-  function effectiveDef(enemy, atTurn = null) {
+  function effectiveDef(enemy) {
     if (typeof enemy.def !== "number") return enemy.def;
-    const total = defDownTotal(enemy, atTurn);
+    const total = defDownTotal(enemy);
     if (!total) return enemy.def;
     return Math.max(0, Math.floor(enemy.def * (1 - total)));
   }
   var WEAK_PER_TYPE = 0.3;
-  function weakTypeCount(enemy, atTurn = null) {
-    const act = activeDebuffs(enemy, atTurn);
+  function weakTypeCount(enemy) {
+    const act = activeDebuffs(enemy);
     if (!act.some((d) => d.type === "虚弱")) return 0;
     return new Set(act.filter((d) => d.type !== "虚弱").map((d) => d.type)).size;
   }
-  function weakBonusOf(enemy, atTurn = null) {
-    return WEAK_PER_TYPE * weakTypeCount(enemy, atTurn);
+  function weakBonusOf(enemy) {
+    return WEAK_PER_TYPE * weakTypeCount(enemy);
   }
   function debuffOn(field, ctx, targetIdx, turn) {
     const d = ctx.action.debuff;
@@ -279068,7 +279308,7 @@ window.__PREVIEW_DATA__ = {
   function checkAction(field, ctx, targetIdx, opts = {}) {
     const effCtx = {
       ...ctx,
-      action: effectiveAction(field, ctx, typeof opts.atTurn === "number" ? opts.atTurn : 0)
+      action: effectiveAction(field, ctx, 0)
     };
     const a = effCtx.action;
     if (a.secret && (opts.secretUsed || field.secretUsed)) {
@@ -279077,9 +279317,8 @@ window.__PREVIEW_DATA__ = {
     const targets = targetsOf(field, a, targetIdx);
     if (isDebuffOnlyAction(a) && !a.stacks) {
       const want = debuffTypesOf(a);
-      const atTurn = typeof opts.atTurn === "number" ? opts.atTurn : null;
       const gains = targets.some((i) => want.some(
-        (t) => !activeDebuffs(field.enemies[i], atTurn).some((d) => d.type === t)
+        (t) => !activeDebuffs(field.enemies[i]).some((d) => d.type === t)
       ));
       if (!gains) return { ok: false, reason: "弱体済み" };
     }
@@ -279131,7 +279370,7 @@ window.__PREVIEW_DATA__ = {
     return { ok: true, reason: null };
   }
   function applyAction(field, ctx, targetIdx, turn = 0) {
-    const check = checkAction(field, ctx, targetIdx, { atTurn: turn });
+    const check = checkAction(field, ctx, targetIdx);
     if (!check.ok) return null;
     const next = cloneField(field);
     const effCtx = { ...ctx, action: effectiveAction(field, ctx, turn) };
@@ -279185,16 +279424,16 @@ window.__PREVIEW_DATA__ = {
     e.debuffs.splice(debuffIdx, 1);
     return next;
   }
-  function previewDetonation(field, opts = {}) {
-    const atTurn = opts && typeof opts.atTurn === "number" ? opts.atTurn : null;
+  function previewDetonation(field) {
     const simulCount = field.enemies.reduce((s, e) => s + e.bombs.length, 0);
     const factor = simulCount <= 1 ? 1 : 1 + 0.1 * simulCount;
     const per = field.enemies.map(() => ({ own: 0, ring: 0, splash: 0, total: 0 }));
+    const bombDamage = /* @__PURE__ */ new Map();
     const dmg = (bomb, targetIdx, boostPart, frameScale) => {
       const te = field.enemies[targetIdx];
-      const def = effectiveDef(te, atTurn);
+      const def = effectiveDef(te);
       const defVal = typeof def === "number" ? def : 0;
-      const corr = (boostPart + weakBonusOf(te, atTurn)) * frameScale;
+      const corr = (boostPart + weakBonusOf(te)) * frameScale;
       const renCorr = bomb.kind === "ren" ? Math.min(bomb.count || 0, REN_COUNT_CAP) * bomb.lv * 2.5 : 0;
       const base = 100 + bomb.lv * 15 + renCorr;
       return Math.max(0, Math.floor((base * bomb.mult - defVal) * factor * corr));
@@ -279203,6 +279442,7 @@ window.__PREVIEW_DATA__ = {
     field.enemies.forEach((e, i) => {
       for (const b of e.bombs) {
         const boostMul = 1 + (b.boost || 0) + (b.selfBoost || 0) + (b.equipBoost || 0);
+        let dealt = 0;
         if (b.kind === "fast") {
           let left = -1;
           let right = -1;
@@ -279214,18 +279454,26 @@ window.__PREVIEW_DATA__ = {
           for (const t of [left, i, right]) {
             if (t < 0) continue;
             const d = dmg(b, t, boostMul, 1);
+            dealt += d;
             if (t === i) per[t].own += d;
             else per[t].ring += d;
           }
         } else if (b.kind === "heavy") {
-          per[i].own += dmg(b, i, boostMul, 1);
+          const d = dmg(b, i, boostMul, 1);
+          dealt += d;
+          per[i].own += d;
         } else if (b.kind === "ren") {
-          per[i].own += dmg(b, i, boostMul, 1);
+          const d0 = dmg(b, i, boostMul, 1);
+          dealt += d0;
+          per[i].own += d0;
           field.enemies.forEach((o, t) => {
             if (t === i) return;
-            per[t].splash += dmg(b, t, 1 + (b.boost || 0) + (b.equipBoost || 0), 0.5);
+            const d = dmg(b, t, 1 + (b.boost || 0) + (b.equipBoost || 0), 0.5);
+            dealt += d;
+            per[t].splash += d;
           });
         }
+        bombDamage.set(b, dealt);
       }
     });
     const perEnemy = per.map((p, i) => {
@@ -279240,16 +279488,23 @@ window.__PREVIEW_DATA__ = {
         effHp,
         reviveHp: typeof effHp === "number" && typeof hp === "number" ? effHp - hp : 0,
         uncertain: Boolean(field.enemies[i].revive && field.enemies[i].revive.shift && field.enemies[i].revive.shift.unknownDamage),
-        defDownPct: defDownTotal(field.enemies[i], atTurn),
-        weakActive: activeDebuffs(field.enemies[i], atTurn).some((d) => d.type === "虚弱"),
-        weakTypes: weakTypeCount(field.enemies[i], atTurn),
-        effDef: effectiveDef(field.enemies[i], atTurn)
+        defDownPct: defDownTotal(field.enemies[i]),
+        weakActive: activeDebuffs(field.enemies[i]).some((d) => d.type === "虚弱"),
+        weakTypes: weakTypeCount(field.enemies[i]),
+        effDef: effectiveDef(field.enemies[i])
       };
+    });
+    const bombDamages = [];
+    field.enemies.forEach((e, i) => {
+      for (const b of e.bombs) {
+        bombDamages.push({ enemy: i, bomb: b, damage: bombDamage.get(b) || 0 });
+      }
     });
     return {
       simulCount,
       factor,
       perEnemy,
+      bombDamages,
       allKilled: perEnemy.every((p) => p.kills),
       totalDamage: perEnemy.reduce((s, p) => s + p.total, 0)
     };
@@ -279263,7 +279518,9 @@ window.__PREVIEW_DATA__ = {
         b.count,
         b.boost,
         b.selfBoost,
-        b.equipBoost
+        b.equipBoost,
+        typeof b.placedW === "number" ? b.placedW : -1,
+        b.hypo ? 1 : 0
       ]),
       (e.debuffs || []).map((d) => [d.key, d.type, d.pct, d.appliedTurn, d.turns])
     ])) + (field.secretUsed ? "|S" : "") + `|U${JSON.stringify(field.useCounts || {})}`;
@@ -279285,50 +279542,110 @@ window.__PREVIEW_DATA__ = {
     });
     return s;
   }
-  function replaySigOf(st) {
-    return JSON.stringify([
-      st.field.enemies.map((e) => [
-        e.bombs.map((b) => [b.key, b.kind, b.mult, b.count, b.boost, b.equipBoost, b.placedTurn]),
-        (e.debuffs || []).map((d) => [d.key, d.type, d.pct, d.appliedTurn, d.turns])
-      ]),
-      [...st.gauges.entries()].map(([k, v]) => [k, Math.min(v, 9)]),
-      st.turn,
-      st.pool,
-      st.secretUsed,
-      [...st.orbLastUsed.entries()],
-      st.field.useCounts || {}
-    ]);
+  function meGaugeMemberIds(data, members) {
+    const leader = members.find((m) => m.slotIndex === 2);
+    if (!data || !leader || !data.me) return /* @__PURE__ */ new Set();
+    const set = /* @__PURE__ */ new Set();
+    for (const e of data.me.gaugeOnBomb || []) {
+      if (e.leaderId !== leader.id) continue;
+      const slotIdx = ME_SLOT_KEYS.indexOf(e.slot);
+      const m = members.find((mm) => mm.slotIndex === slotIdx);
+      if (!m) continue;
+      const styleCond = String(e.condition || "").split("+").map((s) => s.trim()).find((s) => ["ラッシュ", "カウンター", "バースト"].includes(s));
+      if (styleCond && m.style !== styleCond) continue;
+      set.add(m.id);
+    }
+    return set;
   }
-  function clockTurnOf(field) {
-    let min = null;
-    for (const e of field.enemies) {
-      for (const b of e.bombs) {
-        const t = b.placedTurn + b.fuse;
-        if (min === null || t < min) min = t;
+  function weightProfiles(data, members, enemies) {
+    const { rowOf } = formationLayout(enemies || []);
+    const rowSizes = {};
+    (enemies || []).forEach((_, i) => {
+      rowSizes[rowOf[i]] = (rowSizes[rowOf[i]] || 0) + 1;
+    });
+    const maxRow = Math.max(1, ...Object.values(rowSizes));
+    const meSet = meGaugeMemberIds(data, members);
+    const profiles = /* @__PURE__ */ new Map();
+    for (const m of members) {
+      const rec = data && data.megido ? data.megido[m.id] : null;
+      const gaugeMax = typeof m.gaugeMax === "number" ? m.gaugeMax : rec && typeof rec.gauge === "number" ? rec.gauge : 0;
+      let refill = gaugeMax;
+      for (const c of memberActions(data, m)) {
+        const a = c.action;
+        if (a.gaugeUse || a.secret) continue;
+        const w = a.free ? 0 : 1;
+        if (a.setsAwakened) refill = Math.min(refill, w);
+        if (a.steal && gaugeMax > 0) {
+          const gain = a.range === "all" ? (enemies || []).length : a.range === "row" ? maxRow : 1;
+          if (gain > 0) refill = Math.min(refill, Math.ceil(gaugeMax / gain) * w);
+        }
       }
+      if (meSet.has(m.id) && gaugeMax > 0) {
+        refill = Math.min(refill, Math.ceil(gaugeMax / 2));
+      }
+      profiles.set(m.id, { gaugeMax, refill });
     }
-    return min;
+    return profiles;
   }
-  function sequencePotential(ctx, st, preview, detonateTurn) {
-    let p = preview.totalDamage;
-    for (const e of st.field.enemies) {
+  function handWeightOf(ctx, profile, orbUseCount = 0) {
+    const a = ctx.action;
+    if (a.free) return 0;
+    if (a.medium === "オーブ") return orbUseCount > 0 ? 1 + (ctx.orbCt || 0) : 1;
+    if (a.gaugeUse || a.secret) return profile ? 1 + profile.refill : 1;
+    return 1;
+  }
+  function orbKeyOf(ctx) {
+    return `${ctx.member.id}|${ctx.member.orbId}`;
+  }
+  function bombBaseOf(b) {
+    return 1150 + (b.kind === "ren" ? Math.min(b.count || 0, REN_COUNT_CAP) * 175 : 0);
+  }
+  function bombPowerRaw(field) {
+    let s = 0;
+    for (const e of field.enemies) for (const b of e.bombs) s += bombBaseOf(b) * b.mult;
+    return s;
+  }
+  function cappedDamageOf(field, preview) {
+    let s = 0;
+    field.enemies.forEach((e, i) => {
+      const hp = typeof e.hp === "number" ? effectiveHpOf(e) : preview.perEnemy[i].total;
+      s += Math.min(preview.perEnemy[i].total, hp);
+    });
+    return s;
+  }
+  function handGainBreakdown(beforeField, beforePreview, afterField, afterPreview) {
+    const mult = (bombPowerRaw(afterField) - bombPowerRaw(beforeField)) * beforePreview.factor;
+    const count = (afterPreview.simulCount - beforePreview.simulCount) * 0.1 * (beforePreview.factor > 0 ? beforePreview.totalDamage / beforePreview.factor : 0);
+    let enhance = 0;
+    const beforeDmg = /* @__PURE__ */ new Map();
+    for (const d of beforePreview.bombDamages || []) {
+      beforeDmg.set(`${d.enemy}|${d.bomb.key}|${d.bomb.kind}|${d.bomb.mult}`, d);
+    }
+    afterField.enemies.forEach((e, i) => {
       for (const b of e.bombs) {
-        p += b.kind === "ren" ? (1150 + Math.min(b.count || 0, REN_COUNT_CAP) * 175) * b.mult * 0.01 : b.mult * 11.5;
+        const prev = beforeDmg.get(`${i}|${b.key}|${b.kind}|${b.mult}`);
+        if (!prev) continue;
+        const dBoost = (b.boost || 0) - (prev.bomb.boost || 0);
+        if (dBoost <= 0) continue;
+        const denom = 1 + (prev.bomb.boost || 0) + (prev.bomb.selfBoost || 0) + (prev.bomb.equipBoost || 0);
+        enhance += prev.damage * dBoost / denom;
       }
-    }
-    const hasClock = st.field.enemies.some((e) => e.bombs.some((b) => b.placedTurn + b.fuse === detonateTurn));
-    if (hasClock) p += 1e9;
-    for (const m of ctx.members) {
-      if ((st.gauges.get(m.id) || 0) >= (m.gaugeMax || Infinity)) p += 1e3;
-    }
-    return p;
+    });
+    const capped = cappedDamageOf(afterField, afterPreview) - cappedDamageOf(beforeField, beforePreview);
+    return { mult, count, enhance, capped, total: mult + count + enhance + capped };
+  }
+  function fuseWindowOk(bombs, totalWeight) {
+    return (bombs || []).every((b) => typeof b.placedW !== "number" || b.placedW + (b.fuse || 0) * 5 >= totalWeight);
+  }
+  function fieldDeadlineOk(field, totalWeight) {
+    return field.enemies.every((e) => fuseWindowOk(e.bombs, totalWeight));
   }
   function solveComposition(data, members, enemies, opts = {}) {
-    const maxDepth = opts.maxDepth || 24;
+    const maxDepth = opts.maxDepth || 32;
     const beamWidth = opts.beamWidth || 300;
     const budget = opts.budget || 2e5;
     const staleLimit = opts.staleLimit || 5;
-    const shortenBudget = opts.shortenBudget || 8e4;
+    const profiles = weightProfiles(data, members, enemies);
     const allCtxs = members.flatMap((m) => memberActions(data, m)).filter((c) => actionHasEffectAtAnyLevel(c.action));
     const hasWeak = allCtxs.some((c) => actionSnapshots(c.action).some((s) => s && s.debuff && s.debuff.weak));
     const ctxs = hasWeak ? allCtxs : allCtxs.filter((c) => !isTypesOnlyOverall(c.action));
@@ -279342,14 +279659,30 @@ window.__PREVIEW_DATA__ = {
       return true;
     };
     const start = emptyField(enemies);
-    const startNode = { field: start, hands: [], preview: previewDetonation(start) };
-    let best = startNode;
+    const startNode = {
+      field: start,
+      hands: [],
+      totalWeight: 0,
+      orbUses: /* @__PURE__ */ new Map(),
+      preview: previewDetonation(start)
+    };
+    let bestDamage = startNode;
+    const killsWithMargin = (preview) => preview.allKilled && preview.perEnemy.every((p, i) => {
+      const eff = effectiveHpOf(enemies[i]);
+      return typeof eff !== "number" || p.total >= eff / 0.95 - 1e-9;
+    });
+    const stripPlacedW = (field) => {
+      const next = cloneField(field);
+      for (const e of next.enemies) for (const b of e.bombs) delete b.placedW;
+      return next;
+    };
     const finish = (node, solved) => ({
-      field: node.field,
+      field: stripPlacedW(node.field),
       hands: node.hands,
       preview: node.preview,
       solved,
-      stats
+      stats,
+      totalWeight: node.totalWeight
     });
     if (startNode.preview.allKilled) return finish(startNode, true);
     const { rowOf } = formationLayout(enemies);
@@ -279368,76 +279701,96 @@ window.__PREVIEW_DATA__ = {
       }
       return enemies.map((_, i) => i);
     };
+    const extend = (node, ctx, t) => {
+      if (!spend()) return null;
+      const w = handWeightOf(
+        ctx,
+        profiles.get(ctx.member.id),
+        ctx.action.medium === "オーブ" ? node.orbUses.get(orbKeyOf(ctx)) || 0 : 0
+      );
+      const cum = node.totalWeight + w;
+      const next = applyAction(node.field, ctx, t, 0);
+      if (!next) return null;
+      for (const e of next.enemies) {
+        for (const b of e.bombs) {
+          if (typeof b.placedW !== "number") b.placedW = cum;
+        }
+      }
+      if (!fieldDeadlineOk(next, cum)) return null;
+      const orbUses = new Map(node.orbUses);
+      if (ctx.action.medium === "オーブ") {
+        orbUses.set(orbKeyOf(ctx), (orbUses.get(orbKeyOf(ctx)) || 0) + 1);
+      }
+      const preview = previewDetonation(next);
+      const cand = {
+        field: next,
+        hands: [...node.hands, {
+          memberId: ctx.member.id,
+          memberName: ctx.member.name,
+          actionKey: ctx.action.key,
+          medium: ctx.action.medium,
+          name: ctx.action.name,
+          target: t,
+          secret: Boolean(ctx.action.secret),
+          weight: w,
+          cumWeight: cum
+        }],
+        totalWeight: cum,
+        orbUses,
+        preview
+      };
+      if (preview.totalDamage > bestDamage.preview.totalDamage) bestDamage = cand;
+      return cand;
+    };
     const candidatesOf = (node) => {
       const out = [];
       const curSig = fieldSignature(node.field);
       for (const ctx of ctxs) {
         for (const t of targetsFor(ctx)) {
-          if (!spend()) return null;
-          const next = applyAction(node.field, ctx, t, 0);
-          if (!next) continue;
-          if (fieldSignature(next) === curSig) continue;
-          const preview = previewDetonation(next);
-          const cand = {
-            field: next,
-            hands: [...node.hands, {
-              memberId: ctx.member.id,
-              memberName: ctx.member.name,
-              actionKey: ctx.action.key,
-              medium: ctx.action.medium,
-              name: ctx.action.name,
-              target: t,
-              secret: Boolean(ctx.action.secret)
-            }],
-            preview,
-            score: compositionScore(next, preview)
-          };
-          if (preview.totalDamage > best.preview.totalDamage) best = cand;
+          const cand = extend(node, ctx, t);
+          if (!cand) {
+            if (stats.budgetHit) return null;
+            continue;
+          }
+          if (fieldSignature(cand.field) === curSig) continue;
+          const breakdown = handGainBreakdown(node.field, node.preview, cand.field, cand.preview);
+          const w = cand.hands[cand.hands.length - 1].weight;
+          cand.breakdown = breakdown;
+          cand.efficiency = w > 0 ? breakdown.total / w : breakdown.total > 0 ? Number.POSITIVE_INFINITY : 0;
           out.push(cand);
         }
         if (stats.budgetHit) return null;
       }
-      out.sort((a, b) => b.score - a.score);
+      out.sort((a, b) => b.efficiency - a.efficiency || b.breakdown.total - a.breakdown.total);
       return out;
     };
     let greedy = startNode;
     {
       let node = startNode;
-      let nodeScore = compositionScore(node.field, node.preview);
-      while (node.hands.length < maxDepth && !node.preview.allKilled) {
+      while (node.hands.length < maxDepth && !killsWithMargin(node.preview)) {
         const cands = candidatesOf(node);
         if (!cands || !cands.length) break;
         const top = cands[0];
-        if (top.score <= nodeScore + 1e-9) break;
+        if (!(top.breakdown.total > 1e-9)) break;
         node = top;
-        nodeScore = top.score;
       }
       greedy = node;
     }
-    if (greedy.preview.allKilled) {
-      if (stats.budgetHit) return finish(greedy, true);
-      const phaseStart = stats.expansions;
-      const beamed2 = beamComposition(ctxs, targetsFor, startNode, stats, spend, {
-        maxDepth: greedy.hands.length - 1,
-        beamWidth: opts.shortenBeamWidth || 120,
-        staleLimit: Number.POSITIVE_INFINITY,
-        cap: phaseStart + shortenBudget
-      });
-      if (beamed2.preview.allKilled) return finish(beamed2, true);
-      return finish(greedy, true);
-    }
-    const beamed = beamComposition(ctxs, targetsFor, startNode, stats, spend, {
+    if (greedy.preview.allKilled) return finish(greedy, true);
+    const hooks = { ctxs, targetsFor, extend, stats, killsWithMargin };
+    const killed = beamComposition(hooks, startNode, {
       maxDepth,
       beamWidth,
-      staleLimit
+      staleLimit: Number.POSITIVE_INFINITY,
+      mode: "kill"
     });
-    if (beamed.preview.allKilled) return finish(beamed, true);
-    return finish(beamed.preview.totalDamage > best.preview.totalDamage ? beamed : best, false);
+    if (killed) return finish(killed, true);
+    beamComposition(hooks, startNode, { maxDepth, beamWidth, staleLimit, mode: "damage" });
+    return finish(bestDamage, false);
   }
-  function beamComposition(ctxs, targetsFor, startNode, stats, spend, opts) {
-    const { maxDepth, beamWidth, staleLimit } = opts;
-    const cap = typeof opts.cap === "number" ? opts.cap : Number.POSITIVE_INFINITY;
-    const over = () => stats.budgetHit || stats.expansions >= cap;
+  function beamComposition(hooks, startNode, opts) {
+    const { maxDepth, beamWidth, staleLimit, mode } = opts;
+    const over = () => hooks.stats.budgetHit;
     let best = startNode;
     let layer = [startNode];
     let lastImproveDepth = 0;
@@ -279445,24 +279798,13 @@ window.__PREVIEW_DATA__ = {
       const seen = /* @__PURE__ */ new Map();
       for (const node of layer) {
         if (over()) break;
-        for (const ctx of ctxs) {
+        for (const ctx of hooks.ctxs) {
           if (over()) break;
-          for (const t of targetsFor(ctx)) {
-            if (!spend()) break;
-            const next = applyAction(node.field, ctx, t, 0);
-            if (!next) continue;
-            const sig = fieldSignature(next);
+          for (const t of hooks.targetsFor(ctx)) {
+            const cand = hooks.extend(node, ctx, t);
+            if (!cand) continue;
+            const sig = fieldSignature(cand.field);
             if (seen.has(sig)) continue;
-            const hands = [...node.hands, {
-              memberId: ctx.member.id,
-              memberName: ctx.member.name,
-              actionKey: ctx.action.key,
-              medium: ctx.action.medium,
-              name: ctx.action.name,
-              target: t,
-              secret: Boolean(ctx.action.secret)
-            }];
-            const cand = { field: next, hands, preview: previewDetonation(next) };
             seen.set(sig, cand);
             if (cand.preview.totalDamage > best.preview.totalDamage) {
               best = cand;
@@ -279473,434 +279815,128 @@ window.__PREVIEW_DATA__ = {
       }
       const nextLayer = [...seen.values()];
       if (!nextLayer.length) break;
-      const solved = nextLayer.filter((n) => n.preview.allKilled);
-      if (solved.length) {
-        solved.sort((a, b) => b.preview.totalDamage - a.preview.totalDamage);
-        return solved[0];
+      if (mode === "kill") {
+        const kills = nextLayer.filter((n) => n.preview.allKilled);
+        if (kills.length) {
+          kills.sort((a, b) => Number(hooks.killsWithMargin(b.preview)) - Number(hooks.killsWithMargin(a.preview)) || a.totalWeight - b.totalWeight || b.preview.totalDamage - a.preview.totalDamage);
+          return kills[0];
+        }
       }
       if (over()) break;
       if (depth - lastImproveDepth >= staleLimit) break;
       const keep = /* @__PURE__ */ new Map();
-      const byDamage = [...nextLayer].sort((a, b) => b.preview.totalDamage - a.preview.totalDamage);
-      for (const n of byDamage.slice(0, beamWidth)) keep.set(fieldSignature(n.field), n);
-      const byCount = [...nextLayer].sort((a, b) => b.preview.simulCount - a.preview.simulCount || b.preview.totalDamage - a.preview.totalDamage);
-      for (const n of byCount.slice(0, Math.floor(beamWidth / 2))) {
-        keep.set(fieldSignature(n.field), n);
-      }
+      const put = (n) => keep.set(fieldSignature(n.field), n);
+      [...nextLayer].sort((a, b) => compositionScore(b.field, b.preview) - compositionScore(a.field, a.preview)).slice(0, beamWidth).forEach(put);
+      [...nextLayer].sort((a, b) => b.preview.simulCount - a.preview.simulCount || b.preview.totalDamage - a.preview.totalDamage).slice(0, Math.floor(beamWidth / 2)).forEach(put);
+      [...nextLayer].sort((a, b) => b.preview.totalDamage - a.preview.totalDamage).slice(0, Math.floor(beamWidth / 2)).forEach(put);
       layer = [...keep.values()];
     }
-    return best;
+    return mode === "kill" ? null : best;
   }
-  function buildReplayCtx(data, members, enemies, opts = {}) {
+  function procedureSteps(data, members, enemies, hands) {
+    const profiles = weightProfiles(data, members, enemies);
     const ctxByMember = /* @__PURE__ */ new Map();
     for (const m of members) {
       const map = /* @__PURE__ */ new Map();
-      for (const ctx of memberActions(data, m)) map.set(ctx.action.key, ctx);
+      for (const c of memberActions(data, m)) map.set(c.action.key, c);
       ctxByMember.set(m.id, map);
     }
-    return {
-      members,
-      enemies,
-      ctxByMember,
-      meGaugeMembers: opts.meGaugeMembers || /* @__PURE__ */ new Set(),
-      secretGaugeOf: opts.secretGaugeOf || /* @__PURE__ */ new Map(),
-      memberById: new Map(members.map((m) => [m.id, m]))
-    };
-  }
-  function newReplayState(ctx) {
-    return {
-      field: emptyField(ctx.enemies),
-      gauges: new Map(ctx.members.map((m) => [m.id, 0])),
-      orbLastUsed: /* @__PURE__ */ new Map(),
-      secretUsed: false,
-      turn: 1,
-      pool: HANDS_PER_TURN
-    };
-  }
-  function cloneReplayState(st) {
-    return {
-      field: st.field,
-      // 場は applyAction が複製して返すため共有でよい
-      gauges: new Map(st.gauges),
-      orbLastUsed: new Map(st.orbLastUsed),
-      secretUsed: st.secretUsed,
-      turn: st.turn,
-      pool: st.pool
-    };
-  }
-  function stepHand(ctx, st, hand) {
-    const member = ctx.memberById.get(hand.memberId);
-    const actx = member && ctx.ctxByMember.get(member.id) ? ctx.ctxByMember.get(member.id).get(hand.actionKey) : null;
-    const base = {
-      hand,
-      memberName: member ? member.name : "",
-      medium: actx ? actx.action.medium : "",
-      actionName: actx ? actx.action.name : "",
-      targetName: typeof hand.target === "number" && ctx.enemies[hand.target] ? ctx.enemies[hand.target].name : null
-    };
-    if (!member || !actx) {
-      return { st, step: { ...base, turn: st.turn, ok: false, reason: "行動が引けません", note: "" } };
-    }
-    const a = actx.action;
-    const isFree = Boolean(a.free);
-    const next = cloneReplayState(st);
-    if (!isFree && next.pool <= 0) {
-      next.turn += 1;
-      next.pool = HANDS_PER_TURN;
-    }
-    const turn = next.turn;
-    const effA = effectiveAction(next.field, actx, turn);
-    let ok = true;
-    let reason = null;
-    let note = "";
-    if (a.medium === "オーブ" && actx.orbCt) {
-      const last = next.orbLastUsed.get(member.id);
-      if (typeof last === "number" && turn - last <= actx.orbCt) {
-        ok = false;
-        reason = "オーブはCT中";
+    let field = emptyField(enemies);
+    let preview = previewDetonation(field);
+    const orbUses = /* @__PURE__ */ new Map();
+    let totalWeight = 0;
+    let allOk = true;
+    const steps = [];
+    for (const hand of hands || []) {
+      const member = (members || []).find((m) => m.id === hand.memberId);
+      const ctx = member && ctxByMember.get(member.id) ? ctxByMember.get(member.id).get(hand.actionKey) : null;
+      const target = typeof hand.target === "number" ? hand.target : 0;
+      const base = {
+        memberId: hand.memberId,
+        memberName: member ? member.name : hand.memberName || "",
+        actionKey: hand.actionKey,
+        medium: ctx ? ctx.action.medium : hand.medium || "",
+        name: ctx ? ctx.action.name : hand.name || "",
+        target,
+        targetName: enemies[target] ? enemies[target].name : null
+      };
+      if (!ctx) {
+        steps.push({ ...base, ok: false, reason: "行動が引けません", weight: 0, cumWeight: totalWeight });
+        allOk = false;
+        break;
       }
-    }
-    if (ok && a.secret) {
-      const need = ctx.secretGaugeOf.get(member.id);
-      if (next.secretUsed) {
-        ok = false;
-        reason = "秘奥義は1回のみ";
-      } else if (typeof need === "number" && turn < need) {
-        ok = false;
-        reason = `秘奥義は${need}ターン目から`;
+      const orbCount = ctx.action.medium === "オーブ" ? orbUses.get(orbKeyOf(ctx)) || 0 : 0;
+      const weight = handWeightOf(ctx, profiles.get(member.id), orbCount);
+      const effBefore = effectiveAction(field, ctx, 0);
+      const after = applyAction(field, ctx, target, 0);
+      if (!after) {
+        const chk = checkAction(field, ctx, target, { secretUsed: field.secretUsed });
+        steps.push({
+          ...base,
+          ok: false,
+          reason: chk.reason || "使えません",
+          weight,
+          cumWeight: totalWeight + weight
+        });
+        allOk = false;
+        break;
       }
-    }
-    if (ok && a.gaugeUse) {
-      const max = member.gaugeMax || 0;
-      if ((next.gauges.get(member.id) || 0) < max) {
-        ok = false;
-        reason = "覚醒ゲージが足りません";
+      totalWeight += weight;
+      for (const e of after.enemies) {
+        for (const b of e.bombs) {
+          if (typeof b.placedW !== "number") b.placedW = totalWeight;
+        }
       }
+      const afterPreview = previewDetonation(after);
+      const multSum = (f, idx) => f.enemies[idx].bombs.reduce((s, b) => s + b.mult, 0);
+      steps.push({
+        ...base,
+        ok: true,
+        reason: null,
+        weight,
+        cumWeight: totalWeight,
+        multBefore: multSum(field, target),
+        multAfter: multSum(after, target),
+        factorBefore: preview.factor,
+        factorAfter: afterPreview.factor,
+        enhancePct: effBefore.enhance ? effBefore.enhance.pct : null,
+        breakdown: handGainBreakdown(field, preview, after, afterPreview)
+      });
+      if (ctx.action.medium === "オーブ") orbUses.set(orbKeyOf(ctx), orbCount + 1);
+      field = after;
+      preview = afterPreview;
     }
-    if (ok && (effA.place || effA.ren || effA.enhance || effA.debuff)) {
-      const applied = applyAction(next.field, actx, hand.target || 0, turn);
-      if (applied) {
-        next.field = applied;
-        if (applied.secretUsed) next.secretUsed = true;
-      } else {
-        const chk = checkAction(next.field, actx, hand.target || 0, { secretUsed: next.secretUsed, atTurn: turn });
-        ok = false;
-        reason = chk.reason || "使えません";
-      }
-    }
-    if (ok && effA.debuff) {
-      const parts = [];
-      if (effA.debuff.defDown) parts.push(`防御力低下${Math.round(effA.debuff.defDown.pct * 100)}%`);
-      if (effA.debuff.weak) parts.push("虚弱");
-      if (parts.length) note = parts.join("・");
-    }
-    if (ok && a.steal) {
-      const targets = targetsOf(next.field, a, hand.target || 0);
-      const anyBombs = targets.some((i) => next.field.enemies[i].bombs.length > 0);
-      if (!anyBombs) {
-        ok = false;
-        reason = "ボムがある敵に使う";
-      } else {
-        const gain = targets.length;
-        next.gauges.set(member.id, (next.gauges.get(member.id) || 0) + gain);
-        note = `覚醒ゲージ+${gain}`;
-      }
-    }
-    if (!ok) return { st, step: { ...base, turn, ok, reason, note } };
-    if (!isFree) {
-      next.pool -= 1;
-      if (a.grantsPhoton) {
-        next.pool += a.grantsPhoton;
-        note = `フォトン+${a.grantsPhoton}`;
-      }
-      if (a.medium === "オーブ" && actx.orbCt) next.orbLastUsed.set(member.id, turn);
-      if (a.setsAwakened) next.gauges.set(member.id, member.gaugeMax || 0);
-      else if (a.gaugeUse) next.gauges.set(member.id, 0);
-      else next.gauges.set(member.id, (next.gauges.get(member.id) || 0) + 1);
-    }
-    if ((effA.place || effA.ren) && ctx.meGaugeMembers.has(member.id)) {
-      next.gauges.set(member.id, (next.gauges.get(member.id) || 0) + 1);
-      note = note ? `${note}・覚醒ゲージ+1` : "覚醒ゲージ+1（マスエフェクト）";
-    }
-    if (a.secret) next.secretUsed = true;
-    return { st: next, step: { ...base, turn, ok, reason, note } };
-  }
-  function finishReplay(ctx, st, steps, detonateTurn) {
-    const field = st.field;
-    const expiries = [];
-    field.enemies.forEach((e) => e.bombs.forEach((b) => expiries.push(b.placedTurn + b.fuse)));
-    const clockTurn = expiries.length ? Math.min(...expiries) : null;
-    let clockError = null;
-    if (!expiries.length) clockError = "ボムがありません";
-    else if (clockTurn < detonateTurn) clockError = `${clockTurn}ターン目に爆発してしまいます`;
-    else if (clockTurn > detonateTurn) clockError = `${detonateTurn}ターン目では爆発しません`;
-    const preview = previewDetonation(field, { atTurn: detonateTurn });
-    const allOk = steps.every((s) => s.ok);
     return {
       steps,
       field,
-      gauges: st.gauges,
       preview,
-      clockTurn,
-      clockError,
-      valid: allOk && !clockError,
-      turnsUsed: steps.length ? steps[steps.length - 1].turn : 0,
-      layout: formationLayout(ctx.enemies),
-      finalState: st
+      totalWeight,
+      allKilled: preview.allKilled,
+      allOk,
+      deadlineOk: allOk && fieldDeadlineOk(field, totalWeight)
     };
   }
-  function probeHand(ctx, replay, hand) {
-    if (!replay || !replay.finalState) return { ok: false, reason: "材料がありません" };
-    return stepHand(ctx, replay.finalState, hand).step;
-  }
-  function replayHands(ctx, hands, detonateTurn) {
-    let st = newReplayState(ctx);
-    const steps = [];
-    hands.forEach((hand, hi) => {
-      const r = stepHand(ctx, st, hand);
-      st = r.st;
-      if (r.step.ok) {
-        for (const e of st.field.enemies) {
-          for (const d of e.debuffs || []) {
-            if (typeof d.hand !== "number") d.hand = hi;
-          }
-        }
-      }
-      steps.push(r.step);
+  function applyHypothetical(field, enemyIdx, kind, mult) {
+    const next = cloneField(field);
+    const e = next.enemies[enemyIdx];
+    if (!e) return field;
+    e.bombs.push({
+      key: "hypo",
+      kind,
+      mult,
+      lv: PLACER_LEVEL,
+      count: 0,
+      boost: 0,
+      selfBoost: 0,
+      equipBoost: 0,
+      fuse: kind === "fast" ? 2 : kind === "ren" ? 9 : 7,
+      placedTurn: 0,
+      hypo: true,
+      byName: "仮",
+      medium: "",
+      actionName: "仮のボム"
     });
-    return finishReplay(ctx, st, steps, detonateTurn);
-  }
-  function solveSequence(ctx, detonateTurn, opts = {}) {
-    const beamWidth = opts.beamWidth || 250;
-    const budget = opts.budget || 2e5;
-    const branchLimit = opts.branchLimit || 6;
-    const shortenBudget = opts.shortenBudget || 4e4;
-    const seekStale = opts.seekStale || 25e3;
-    const maxHands = HANDS_PER_TURN * detonateTurn + 12;
-    const allCtxs = ctx.members.flatMap((m) => memberActionsForSolve(ctx, m));
-    const hasWeak = allCtxs.some((c) => actionSnapshots(c.action).some((s) => s && s.debuff && s.debuff.weak));
-    const ctxs = hasWeak ? allCtxs : allCtxs.filter((c) => !isTypesOnlyOverall(c.action));
-    const stats = { expansions: 0, budgetHit: false };
-    const spend = () => {
-      stats.expansions += 1;
-      if (stats.expansions > budget) {
-        stats.budgetHit = true;
-        return false;
-      }
-      return true;
-    };
-    const { rowOf } = formationLayout(ctx.enemies);
-    const rowReps = [];
-    {
-      const seenRows = /* @__PURE__ */ new Set();
-      ctx.enemies.forEach((_, i) => {
-        if (!seenRows.has(rowOf[i])) {
-          seenRows.add(rowOf[i]);
-          rowReps.push(i);
-        }
-      });
-    }
-    const targetListFor = (c) => !(actionHasEffectAtAnyLevel(c.action) || c.action.steal) ? [0] : c.action.range === "all" ? [0] : c.action.range === "row" ? rowReps : ctx.enemies.map((_, i) => i);
-    const scoreOf = (st, preview) => {
-      let s = 0;
-      ctx.enemies.forEach((e, i) => {
-        const p = preview.perEnemy[i];
-        const hp = typeof e.hp === "number" ? effectiveHpOf(e) : p.total;
-        s += Math.min(p.total, hp);
-        s += enemyMaterial(st.field.enemies[i]) * (p.total < hp ? 0.05 : 0.025);
-      });
-      if (clockTurnOf(st.field) === detonateTurn) s += 1e6;
-      for (const m of ctx.members) {
-        const max = m.gaugeMax || 0;
-        if (max > 0) s += 200 * (Math.min(st.gauges.get(m.id) || 0, max) / max);
-      }
-      return s;
-    };
-    const cappedDamageOf = (preview) => preview.perEnemy.reduce((sum, p, i) => {
-      const hp = typeof ctx.enemies[i].hp === "number" ? effectiveHpOf(ctx.enemies[i]) : p.total;
-      return sum + Math.min(p.total, hp);
-    }, 0);
-    let bestValid = null;
-    let bestAny = { hands: [], dmg: 0, capped: 0 };
-    let staleMark = 0;
-    const consider = (node) => {
-      const dmg = node.preview.totalDamage;
-      const capped = cappedDamageOf(node.preview);
-      if (clockTurnOf(node.st.field) === detonateTurn) {
-        if (!bestValid || dmg > bestValid.dmg) bestValid = { hands: node.hands, dmg, capped };
-      }
-      if (dmg > bestAny.dmg) bestAny = { hands: node.hands, dmg, capped };
-      const curBestCapped = bestValid ? bestValid.capped : bestAny.capped;
-      if (curBestCapped > (consider.bestCapped || 0) * 1.001 + 100) {
-        consider.bestCapped = curBestCapped;
-        staleMark = stats.expansions;
-      }
-    };
-    const stepCandidates = (node) => {
-      const out = [];
-      for (const c of ctxs) {
-        for (const t of targetListFor(c)) {
-          if (!spend()) return null;
-          const hand = { memberId: c.member.id, actionKey: c.action.key, target: t };
-          const { st, step } = stepHand(ctx, node.st, hand);
-          if (!step.ok) continue;
-          if (st.turn > detonateTurn) continue;
-          const early = st.field.enemies.some((e) => e.bombs.some((b) => b.placedTurn + b.fuse < detonateTurn));
-          if (early) continue;
-          const hands = [...node.hands, hand];
-          const preview = previewDetonation(st.field, { atTurn: detonateTurn });
-          const cand = { hands, st, preview, score: scoreOf(st, preview) };
-          consider(cand);
-          out.push(cand);
-        }
-        if (stats.budgetHit) return null;
-      }
-      out.sort((a, b) => b.score - a.score);
-      return out;
-    };
-    const startNode = {
-      hands: [],
-      st: newReplayState(ctx),
-      preview: previewDetonation(emptyField(ctx.enemies), { atTurn: detonateTurn })
-    };
-    const killsNow = (node) => node.preview.allKilled && clockTurnOf(node.st.field) === detonateTurn;
-    let greedyKill = null;
-    {
-      let node = startNode;
-      while (node.hands.length < maxHands) {
-        const cands = stepCandidates(node);
-        if (!cands || !cands.length) break;
-        node = cands[0];
-        if (killsNow(node)) {
-          greedyKill = node;
-          break;
-        }
-      }
-    }
-    const dfsSequence = (limit, stopWhen) => {
-      const memo = /* @__PURE__ */ new Map();
-      const rec = (node, depth) => {
-        if (stats.budgetHit || stopWhen && stopWhen()) return null;
-        if (killsNow(node)) return node;
-        if (depth >= limit) return null;
-        const sig = replaySigOf(node.st);
-        if (memo.has(sig) && memo.get(sig) <= depth) return null;
-        memo.set(sig, depth);
-        const cands = stepCandidates(node);
-        if (!cands) return null;
-        for (const cand of cands.slice(0, branchLimit)) {
-          const r = rec(cand, depth + 1);
-          if (r) return r;
-        }
-        return null;
-      };
-      return rec(startNode, 0);
-    };
-    const finishWith = (hands) => {
-      const replay = replayHands(ctx, hands, detonateTurn);
-      return {
-        hands,
-        replay,
-        solved: Boolean(replay.valid && replay.preview.allKilled),
-        stats
-      };
-    };
-    if (greedyKill) {
-      const phaseStart = stats.expansions;
-      const beamed2 = beamSequence(ctx, ctxs, targetListFor, detonateTurn, {
-        hands: [],
-        replay: replayHands(ctx, [], detonateTurn)
-      }, stats, spend, {
-        beamWidth: opts.shortenBeamWidth || 120,
-        maxHands: greedyKill.hands.length - 1,
-        cap: phaseStart + shortenBudget
-      });
-      if (beamed2.killed) return finishWith(beamed2.hands);
-      return finishWith(greedyKill.hands);
-    }
-    staleMark = stats.expansions;
-    consider.bestCapped = bestValid ? bestValid.capped : bestAny.capped;
-    let staleHit = false;
-    const seekFound = dfsSequence(maxHands, () => {
-      if (stats.expansions - staleMark > seekStale) {
-        staleHit = true;
-        return true;
-      }
-      return false;
-    });
-    if (seekFound) return finishWith(seekFound.hands);
-    const beamed = beamSequence(ctx, ctxs, targetListFor, detonateTurn, {
-      hands: [],
-      replay: replayHands(ctx, [], detonateTurn)
-    }, stats, spend, { beamWidth, maxHands });
-    if (beamed.killed) return finishWith(beamed.hands);
-    const beamValid = Boolean(beamed.replay.valid);
-    const beamDmg = beamed.replay.preview.totalDamage;
-    const incumbent = bestValid ? { hands: bestValid.hands, dmg: bestValid.dmg, valid: true } : { hands: bestAny.hands, dmg: bestAny.dmg, valid: false };
-    if (beamValid !== incumbent.valid) {
-      return finishWith(beamValid ? beamed.hands : incumbent.hands);
-    }
-    return finishWith(beamDmg > incumbent.dmg ? beamed.hands : incumbent.hands);
-  }
-  function beamSequence(ctx, ctxs, targetListFor, detonateTurn, initBest, stats, spend, opts) {
-    const { beamWidth, maxHands } = opts;
-    const cap = typeof opts.cap === "number" ? opts.cap : Number.POSITIVE_INFINITY;
-    const over = () => stats.budgetHit || stats.expansions >= cap;
-    let best = initBest;
-    let layer = [{ hands: [], st: newReplayState(ctx), steps: [] }];
-    for (let depth = 1; depth <= maxHands; depth += 1) {
-      const seen = /* @__PURE__ */ new Map();
-      const found = [];
-      for (const node of layer) {
-        if (over()) break;
-        for (const c of ctxs) {
-          if (over()) break;
-          for (const t of targetListFor(c)) {
-            if (!spend()) break;
-            const hand = { memberId: c.member.id, actionKey: c.action.key, target: t };
-            const { st, step } = stepHand(ctx, node.st, hand);
-            if (!step.ok) continue;
-            if (st.turn > detonateTurn) continue;
-            const early = st.field.enemies.some((e) => e.bombs.some((b) => b.placedTurn + b.fuse < detonateTurn));
-            if (early) continue;
-            const sig = replaySigOf(st);
-            if (seen.has(sig)) continue;
-            const hands = [...node.hands, hand];
-            const steps = [...node.steps, step];
-            const replay = finishReplay(ctx, st, steps, detonateTurn);
-            seen.set(sig, {
-              hands,
-              st,
-              steps,
-              replay,
-              score: sequencePotential(ctx, st, replay.preview, detonateTurn)
-            });
-            if (replay.valid && replay.preview.allKilled) found.push({ hands, replay });
-            if (replay.preview.totalDamage > best.replay.preview.totalDamage) {
-              best = { hands, replay };
-            }
-          }
-        }
-      }
-      if (found.length) {
-        found.sort((a, b) => a.replay.turnsUsed - b.replay.turnsUsed || b.replay.preview.totalDamage - a.replay.preview.totalDamage);
-        return { ...found[0], killed: true };
-      }
-      if (over()) break;
-      const nextLayer = [...seen.values()];
-      if (!nextLayer.length) break;
-      const keep = /* @__PURE__ */ new Map();
-      const byScore = [...nextLayer].sort((a, b) => b.score - a.score);
-      for (const n of byScore.slice(0, beamWidth)) keep.set(replaySigOf(n.st), n);
-      const byCount = [...nextLayer].sort((a, b) => b.replay.preview.simulCount - a.replay.preview.simulCount || b.score - a.score);
-      for (const n of byCount.slice(0, Math.floor(beamWidth / 2))) keep.set(replaySigOf(n.st), n);
-      layer = [...keep.values()];
-    }
-    return { ...best, killed: Boolean(best.replay.valid && best.replay.preview.allKilled) };
-  }
-  function memberActionsForSolve(ctx, member) {
-    const map = ctx.ctxByMember.get(member.id);
-    return map ? [...map.values()] : [];
+    return next;
   }
 
   // build/app/js/kyoen.js
@@ -279912,6 +279948,23 @@ window.__PREVIEW_DATA__ = {
   function terrainDamage({ applierAtk, converterLv = CONVERTER_LEVEL, count, mult, correction }) {
     const c = Math.max(0, Math.min(count, COUNT_CAP));
     return Math.floor((applierAtk + converterLv * 10 * c) * mult * correction);
+  }
+  function orbTraitTerrainDurationPlus(traitText) {
+    return typeof traitText === "string" && traitText.includes("地形の持続ターンが+1される");
+  }
+  function meEffectTerrainDurationPlus(effectText) {
+    return typeof effectText === "string" && effectText.includes("地形の持続ターンが+1される");
+  }
+  var widthNum = (s) => Number(String(s).replace(
+    /[０-９]/g,
+    (c) => String.fromCharCode(c.charCodeAt(0) - 65248)
+  ));
+  function orbTraitTerrainDamagePct(traitText) {
+    if (typeof traitText !== "string") return 0;
+    const m = traitText.match(/装備者の地形ダメージが([0-9０-９]+(?:\.[0-9０-９]+)?)[%％]\(([0-9０-９]+(?:\.[0-9０-９]+)?)[%％]\)上昇/);
+    if (m) return widthNum(m[2]) / 100;
+    const single = traitText.match(/装備者の地形ダメージが([0-9０-９]+(?:\.[0-9０-９]+)?)[%％]上昇/);
+    return single ? widthNum(single[1]) / 100 : 0;
   }
   function classFactor(attackerClass, targetRow) {
     if (attackerClass === "ファイター") return targetRow === "front" ? 1.25 : 1;
@@ -280673,7 +280726,7 @@ window.__PREVIEW_DATA__ = {
     }
     return wrap;
   }
-  function reishouSummaryNode(summary) {
+  function reishouSummaryNode(summary, onLineageTap) {
     const s = summary || { count: 0, max: 4, special: false, bond: false, spdNotes: [] };
     const wrap = el3("span", "reishou-summary");
     const head = el3("span", "reishou-summary-head", `霊宝 ${s.count}/${s.max || 4}`);
@@ -280683,6 +280736,17 @@ window.__PREVIEW_DATA__ = {
       if (s.special) marks.append(el3("span", "reishou-mark", "専"));
       if (s.bond) marks.append(el3("span", "reishou-mark", "絆"));
       wrap.append(marks);
+    }
+    if (s.lineage) {
+      const lin = el3("span", "reishou-lineage-line", `系譜『${s.lineage.name}』Lv${s.lineage.level}`);
+      if (typeof onLineageTap === "function") {
+        lin.classList.add("tappable");
+        lin.addEventListener("click", (ev) => {
+          if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+          onLineageTap();
+        });
+      }
+      wrap.append(lin);
     }
     for (const note of s.spdNotes || []) {
       const line = el3("span", "reishou-spd-note");
@@ -280936,23 +281000,6 @@ window.__PREVIEW_DATA__ = {
     reset.addEventListener("click", () => cb.onHbombReset());
     head.append(reset);
     sec.append(head);
-    const tabs = el3("div", "hbomb-tabs");
-    for (const [mode, label] of [["ren", "錬の倍率から"], ["turn", "ターン数から"]]) {
-      const tab = el3("button", `hbomb-tab${hb.mode === mode ? " on" : ""}`, label);
-      tab.addEventListener("click", () => cb.onHbombMode(mode));
-      tabs.append(tab);
-    }
-    if (hb.mode === "turn") {
-      const turnBox = el3("span", "hbomb-turnbox");
-      turnBox.append(el3("span", "hbomb-control-label", "起爆"));
-      for (const t of [3, 4, 5]) {
-        const chip = el3("button", `hbomb-chip${t === hb.detonateTurn ? " on" : ""}`, `${t}ターン`);
-        chip.addEventListener("click", () => cb.onHbombTurn(t));
-        turnBox.append(chip);
-      }
-      tabs.append(turnBox);
-    }
-    sec.append(tabs);
     const field = el3("div", "hbomb-field");
     for (const row of hb.rows) {
       const rowEl = el3("div", "hbomb-row");
@@ -280976,13 +281023,9 @@ window.__PREVIEW_DATA__ = {
         if (e.bombs.length) {
           const bombs = el3("div", "hbomb-bombs");
           e.bombs.forEach((b, bi) => {
-            if (hb.mode === "ren") {
-              const chip = el3("button", `hbomb-bomb kind-${b.kind}${b.boosted ? " boosted" : ""}`, b.label);
-              chip.addEventListener("click", () => cb.onHbombRemoveBomb(idx, bi));
-              bombs.append(chip);
-            } else {
-              bombs.append(el3("span", `hbomb-bomb kind-${b.kind}${b.boosted ? " boosted" : ""}`, b.label));
-            }
+            const chip = el3("button", `hbomb-bomb kind-${b.kind}${b.boosted ? " boosted" : ""}${b.hypo ? " hypo" : ""}`, b.label);
+            chip.addEventListener("click", () => cb.onHbombRemoveBomb(idx, bi));
+            bombs.append(chip);
           });
           tile.append(bombs);
         }
@@ -281001,24 +281044,26 @@ window.__PREVIEW_DATA__ = {
     }
     sec.append(field);
     if (hb.factorText) sec.append(el3("p", "hbomb-factor", hb.factorText));
-    if (hb.mode === "turn" && hb.steps.length) {
+    if (hb.steps && hb.steps.length) {
       const list = el3("div", "hbomb-steps");
-      let lastTurn = 0;
       for (const s of hb.steps) {
-        if (s.turn !== lastTurn) {
-          list.append(el3("div", "hbomb-step-turn", `${s.turn}ターン目`));
-          lastTurn = s.turn;
+        const chip = el3("button", `hbomb-step${s.ok ? "" : " ng"}`);
+        chip.append(el3("span", "hbomb-step-no", `${s.index + 1}`));
+        const body = el3("span", "hbomb-step-body");
+        body.append(el3("span", "hbomb-step-label", s.label));
+        if (s.moves && s.moves.length) {
+          body.append(el3("span", "hbomb-step-move", s.moves.join("・")));
         }
-        const chip = el3("button", `hbomb-step${s.ok ? "" : " ng"}`, s.label);
-        if (s.note) chip.append(el3("span", "hbomb-step-note", s.note));
-        if (!s.ok && s.reason) chip.append(el3("span", "hbomb-step-ng", s.reason));
-        chip.addEventListener("click", () => cb.onHbombRemoveHand(s.index));
+        if (!s.ok && s.reason) body.append(el3("span", "hbomb-step-ng", s.reason));
+        chip.append(body);
+        chip.append(el3("span", "hbomb-step-weight", `重さ${s.weight}`));
+        chip.addEventListener("click", () => cb.onHbombRemoveStep(s.index));
         list.append(chip);
       }
       sec.append(list);
     }
-    if (hb.mode === "turn" && hb.clockText) {
-      sec.append(el3("p", `hbomb-clock${hb.clockOk ? "" : " ng"}`, hb.clockText));
+    if (hb.conclusionText) {
+      sec.append(el3("p", "hbomb-conclusion", hb.conclusionText));
     }
     const palette = el3("div", "hbomb-palette");
     for (const a of hb.actions) {
@@ -281026,13 +281071,27 @@ window.__PREVIEW_DATA__ = {
       chip.append(el3("span", "hbomb-action-label", a.label));
       if (a.sub) chip.append(el3("span", "hbomb-action-sub", a.sub));
       if (!a.ok && a.reason) chip.append(el3("span", "hbomb-action-reason", a.reason));
-      chip.addEventListener("click", () => {
-        if (hb.mode === "ren") cb.onHbombRenAction(a.memberId, a.actionKey);
-        else cb.onHbombAddHand(a.memberId, a.actionKey);
-      });
+      chip.addEventListener("click", () => cb.onHbombAction(a.memberId, a.actionKey));
       palette.append(chip);
     }
     sec.append(palette);
+    if (hb.hypo) {
+      const hypoBox = el3("div", "hbomb-hypo");
+      hypoBox.append(el3("span", "hbomb-hypo-label", `仮のボム（${hb.hypo.targetName}に置く）`));
+      const input = el3("input", "hbomb-hypo-input");
+      input.type = "number";
+      input.min = "0";
+      input.step = "0.5";
+      input.placeholder = "倍率";
+      hypoBox.append(input);
+      const kindLabel = { fast: "速", heavy: "重", ren: "錬" };
+      for (const kind of hb.hypo.kinds) {
+        const b = el3("button", "hbomb-hypo-btn", kindLabel[kind]);
+        b.addEventListener("click", () => cb.onHbombHypo(kind, input.value));
+        hypoBox.append(b);
+      }
+      sec.append(hypoBox);
+    }
     for (const n of hb.notes || []) sec.append(el3("p", "hbomb-note", n));
     return sec;
   }
@@ -281180,6 +281239,7 @@ window.__PREVIEW_DATA__ = {
       return sec;
     }
     if (ky.setupSummary) sec.append(el3("p", "kyoen-terrain", `地形: 狂炎（${ky.setupSummary}）`));
+    if (ky.terrainNote) sec.append(el3("p", "kyoen-terrain-note", ky.terrainNote));
     const acts = el3("div", "kyoen-chips");
     for (const ch of ky.fireChoices) {
       const chip = el3("button", "kyoen-chip");
@@ -281377,7 +281437,10 @@ window.__PREVIEW_DATA__ = {
         cell.append(orbBtn);
         if (typeof cb.onReishouTap === "function") {
           const reiBtn = el3("button", "build-slot-reishou");
-          reiBtn.append(reishouSummaryNode(slot.reishouSummary));
+          reiBtn.append(reishouSummaryNode(
+            slot.reishouSummary,
+            typeof cb.onLineageTap === "function" ? () => cb.onLineageTap(slot.index) : void 0
+          ));
           reiBtn.dataset.slotIndex = String(slot.index);
           reiBtn.addEventListener("click", () => cb.onReishouTap(slot.index));
           cell.append(reiBtn);
@@ -281403,7 +281466,7 @@ window.__PREVIEW_DATA__ = {
     if (vm.chain && typeof cb.onChainOrigin === "function") {
       content.append(chainSectionNode(vm.chain, cb));
     }
-    if (vm.hbomb && typeof cb.onHbombMode === "function") {
+    if (vm.hbomb && typeof cb.onHbombAction === "function") {
       content.append(hbombSectionNode(vm.hbomb, cb));
     }
     if (vm.kyoen && typeof cb.onKyoenTarget === "function") {
@@ -281931,6 +281994,26 @@ window.__PREVIEW_DATA__ = {
     content.append(list);
     return { top, content, searchInput: search };
   }
+  function buildLineageInfo(vm) {
+    const wrap = el3("div", "lineage-info");
+    wrap.append(el3("div", "hbomb-popup-title", `系譜『${vm.name}』`));
+    if (vm.stateText) wrap.append(el3("p", "lineage-info-state", vm.stateText));
+    const lv1 = el3("p", "lineage-info-effect");
+    lv1.append(el3("span", "lineage-info-lv", "Lv1: "));
+    lv1.append(el3("span", vm.level === 1 ? "lineage-info-current" : "", vm.lv1Text));
+    wrap.append(lv1);
+    const lv2 = el3("p", "lineage-info-effect");
+    lv2.append(el3("span", "lineage-info-lv", "Lv2: "));
+    lv2.append(el3("span", vm.level === 2 ? "lineage-info-current" : "", vm.lv2Text));
+    wrap.append(lv2);
+    if (vm.notes) wrap.append(el3("p", "hbomb-popup-note", vm.notes));
+    wrap.append(el3(
+      "p",
+      "hbomb-popup-note",
+      "発動条件: 同じ系譜の霊宝を3つ以上装備し、系譜ポイントの合計が30p以上でLv1、65p以上でLv2"
+    ));
+    return wrap;
+  }
   function buildReishouPicker(vm, cb) {
     const top = el3("div", "formation-tools picker-tools reishou-tools");
     const filterActive = Boolean(vm.query || vm.lineageFilter);
@@ -281961,6 +282044,34 @@ window.__PREVIEW_DATA__ = {
       state.append(spdAfterLine(vm.clearSpdAfterText, vm.clearSpdAfterDir, "reishou-spd-after"));
     }
     top.append(state);
+    if (Array.isArray(vm.lineageTallies) && vm.lineageTallies.length > 0) {
+      const tally = el3("div", "reishou-lineage-tally");
+      for (const t of vm.lineageTallies) {
+        if (t.level > 0) {
+          const btn = el3(
+            "button",
+            "lineage-tally-row active",
+            `系譜『${t.name}』Lv${t.level} 発動中（${t.count}個・${t.points}p）` + (t.toLv2Text ? `／${t.toLv2Text}` : "")
+          );
+          btn.dataset.lineage = t.name;
+          btn.addEventListener("click", () => cb.onLineageInfo(t.name));
+          tally.append(btn);
+        } else if (!t.styleOk) {
+          tally.append(el3(
+            "div",
+            "lineage-tally-row",
+            `${t.name} ${t.count}個・${t.points}p（このスタイルでは発動しない）`
+          ));
+        } else {
+          tally.append(el3(
+            "div",
+            "lineage-tally-row",
+            `${t.name} ${t.count}個・${t.points}p（${t.lackText}で発動）`
+          ));
+        }
+      }
+      top.append(tally);
+    }
     const filterBox = pickerFilterBox(vm, cb);
     const search = document.createElement("input");
     search.className = "formation-search";
@@ -282000,7 +282111,11 @@ window.__PREVIEW_DATA__ = {
       const nameLine = el3("div", "cand-line1");
       nameLine.append(el3("span", "cand-name-text", row.name));
       if (row.lineage) {
-        nameLine.append(el3("span", "reishou-lineage-mark", row.lineage));
+        nameLine.append(el3(
+          "span",
+          "reishou-lineage-mark",
+          typeof row.lineagePoints === "number" ? `${row.lineage} ${row.lineagePoints}p` : row.lineage
+        ));
       }
       if (row.size) {
         nameLine.append(el3("span", "reishou-size", row.size));
@@ -282188,7 +282303,7 @@ window.__PREVIEW_DATA__ = {
     if (seg.dir === "down") return el4("span", "spd-part spd-down", spdDirText2(seg.text, seg.dir));
     return el4("span", "", seg.text);
   }
-  function reishouSummaryNode2(summary) {
+  function reishouSummaryNode2(summary, onLineageTap) {
     const s = summary || { count: 0, max: 4, special: false, bond: false, spdNotes: [] };
     const wrap = el4("div", "slot-reishou");
     const head = el4("span", "reishou-summary-head", `霊宝 ${s.count}/${s.max || 4}`);
@@ -282198,6 +282313,17 @@ window.__PREVIEW_DATA__ = {
       if (s.special) marks.append(el4("span", "reishou-mark", "専"));
       if (s.bond) marks.append(el4("span", "reishou-mark", "絆"));
       wrap.append(marks);
+    }
+    if (s.lineage) {
+      const lin = el4("span", "reishou-lineage-line", `系譜『${s.lineage.name}』Lv${s.lineage.level}`);
+      if (typeof onLineageTap === "function") {
+        lin.classList.add("tappable");
+        lin.addEventListener("click", (ev) => {
+          if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+          onLineageTap();
+        });
+      }
+      wrap.append(lin);
     }
     for (const note of s.spdNotes || []) {
       const line = el4("span", "reishou-spd-note");
@@ -282563,8 +282689,8 @@ window.__PREVIEW_DATA__ = {
       }
       content.append(sec);
     }
-    if (vm.worth) {
-      const sec = section2("期待度と効果の関係");
+    if (vm.worth && (vm.worth.outlookLines.length > 0 || vm.worth.noteLines.length > 0 || vm.worth.verdict)) {
+      const sec = section2(vm.worth.title);
       for (const line of vm.worth.outlookLines) sec.append(el4("p", "worth-outlook", line));
       for (const line of vm.worth.noteLines) sec.append(el4("p", "sheet-note", line));
       if (vm.worth.verdict) sec.append(el4("p", "worth-verdict", vm.worth.verdict));
@@ -282736,7 +282862,12 @@ window.__PREVIEW_DATA__ = {
         }
         cell.append(el4("div", "slot-orb fit-x", slot.orbText));
         if (slot.buffText) cell.append(el4("div", "slot-buff fit-x", `塔効果: ${slot.buffText}`));
-        if (slot.reishouSummary) cell.append(reishouSummaryNode2(slot.reishouSummary));
+        if (slot.reishouSummary) {
+          cell.append(reishouSummaryNode2(
+            slot.reishouSummary,
+            typeof cb.onLineageTap === "function" ? () => cb.onLineageTap(slot) : void 0
+          ));
+        }
         grid.append(cell);
       }
       sec.append(grid);
@@ -283476,7 +283607,7 @@ window.__PREVIEW_DATA__ = {
   }
 
   // build/app/js/main.js
-  var DATA_BASE = "../data/";
+  var DATA_BASE = "./data/";
   function monthKeyOf(date) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
   }
@@ -283768,6 +283899,22 @@ window.__PREVIEW_DATA__ = {
       }
       return counterPromise;
     };
+    let lineageDefs = null;
+    let lineageStylesByName = null;
+    let lineagesPromise = null;
+    const ensureLineages = async () => {
+      if (!lineagesPromise) {
+        lineagesPromise = loader.loadLineages().catch(() => null);
+      }
+      const data = await lineagesPromise;
+      if (data && !lineageDefs) {
+        lineageDefs = new Map((data.lineages || []).map((l) => [l.name, l]));
+        lineageStylesByName = new Map(
+          (data.lineages || []).map((l) => [l.name, l.styles || []])
+        );
+      }
+      return lineageDefs;
+    };
     let reishouById = null;
     let reishouPromise = null;
     const ensureReishou = async () => {
@@ -283778,6 +283925,7 @@ window.__PREVIEW_DATA__ = {
       if (data && !reishouById) {
         reishouById = new Map(data.reishou.map((r) => [r.id, r]));
       }
+      await ensureLineages();
       return reishouById;
     };
     const reishouNameText = (ids) => {
@@ -283889,9 +284037,53 @@ window.__PREVIEW_DATA__ = {
         max: REISHOU_PER_MEGIDO,
         special: resolveSpecialReishou(d, Boolean(b && b.specialReishou)),
         bond: resolveBondSlots(d, Boolean(b && b.bondReishou)).some((v) => v !== 0),
-        spdNotes
+        spdNotes,
+        // 発動中の系譜（2026-11-29）。判定は mechanics.js の
+        // activeLineage（同系譜3つ以上＋ポイント条件＋対応スタイル）。
+        // 発動が無ければ null で、表示側は行自体を出さない。
+        lineage: activeLineage(
+          equippedReishouRows(megidoId),
+          b ? b.style : null,
+          lineageStylesByName
+        )
       };
     };
+    const lineageStateOf = (megidoId, lineageName) => {
+      const t = lineageTallies(equippedReishouRows(megidoId)).find((x) => x.lineage === lineageName);
+      if (!t) return { count: 0, points: 0, level: 0, styleOk: true, lackText: null };
+      const member = byId.get(megidoId);
+      const styles = lineageStylesByName ? lineageStylesByName.get(lineageName) : null;
+      const styleOk = !styles || !member || styles.includes(member.style);
+      const level = styleOk ? lineageLevel(t.count, t.points) : 0;
+      const lacks = [];
+      if (t.count < LINEAGE_MIN_COUNT) lacks.push(`あと${LINEAGE_MIN_COUNT - t.count}個`);
+      if (t.points < LINEAGE_LV1_POINTS) lacks.push(`あと${LINEAGE_LV1_POINTS - t.points}p`);
+      return {
+        count: t.count,
+        points: t.points,
+        level,
+        styleOk,
+        lackText: lacks.length > 0 ? lacks.join("・") : null
+      };
+    };
+    function openLineageInfo(lineageName, megidoId, back) {
+      const def = lineageDefs ? lineageDefs.get(lineageName) : null;
+      if (!def) return;
+      const st = megidoId ? lineageStateOf(megidoId, lineageName) : null;
+      const content = buildLineageInfo({
+        name: lineageName,
+        lv1Text: def.lv1,
+        lv2Text: def.lv2,
+        notes: def.notes || "",
+        level: st ? st.level : 0,
+        stateText: !st ? "" : !st.styleOk ? "このメギドのスタイルでは発動しません" : st.level > 0 ? `発動中: Lv${st.level}（${st.count}個・${st.points}p）` : `未発動（${st.count}個・${st.points}p。${st.lackText}で発動）`
+      });
+      const onCloseRequest = typeof back === "function" ? () => {
+        overlay.close();
+        back();
+      } : () => overlay.close();
+      overlay.openSheet(content, { onCloseRequest });
+    }
     async function setMegidoReishou(megidoId, ids) {
       ensureDetailsMaterialized();
       const details = { ...formationsData.megidoDetails };
@@ -284220,6 +284412,7 @@ window.__PREVIEW_DATA__ = {
         return {
           label: m.label,
           isLeader: m.isLeader,
+          megidoId: m.megidoId || null,
           name: m.name,
           style: m.style,
           className: m.className || null,
@@ -285009,12 +285202,13 @@ window.__PREVIEW_DATA__ = {
       }
       return mergeSheetPoints(points);
     }
-    function resistTableVm(def) {
+    function resistTableVm(def, activeName) {
       if (!floorEnemies || !floorEnemies.enemies) return null;
       const columns = [];
       const seen = /* @__PURE__ */ new Set();
       const bodyTables = [];
-      for (const speciesName of def.enemies || []) {
+      const speciesNames = activeName ? [activeName] : [];
+      for (const speciesName of speciesNames) {
         const fact = floorEnemies.enemies[speciesName];
         if (!fact) continue;
         const res = fact.resistances || {};
@@ -285187,7 +285381,7 @@ window.__PREVIEW_DATA__ = {
         }
       }
       const enemyTab = sheetCtx && enemies.some((e) => e.name === sheetCtx.enemyTab) ? sheetCtx.enemyTab : enemies.length > 0 ? enemies[0].name : null;
-      return { enemies, enemyTab, demandWarnings, resistTable: resistTableVm(def) };
+      return { enemies, enemyTab, demandWarnings, resistTable: resistTableVm(def, enemyTab) };
     }
     function targetRestriction() {
       if (!buildCtx || !buildCtx.targetEnemy) return null;
@@ -286196,7 +286390,7 @@ window.__PREVIEW_DATA__ = {
           raw: derived.buffRaw[def.style],
           route: remainingRoute(structure, derived.cleared, Math.max(ctx.floor, derived.currentFloor))
         });
-        worth = { outlookLines: w.outlookLines, noteLines: w.noteLines, verdict: w.verdict };
+        worth = { title: "期待度と効果の関係", outlookLines: w.outlookLines, noteLines: w.noteLines, verdict: w.verdict };
       } else if (def.type === "battle" && state === "open") {
         const w = battleWorth({
           structure,
@@ -286205,7 +286399,7 @@ window.__PREVIEW_DATA__ = {
           squareId: ctx.squareId,
           buffRaw: derived.buffRaw
         });
-        if (w) worth = { outlookLines: [], noteLines: w.lines, verdict: w.verdict };
+        if (w) worth = { title: "勝つと開くマス", outlookLines: [], noteLines: w.lines, verdict: w.verdict };
       }
       const lastEntry = entries[entries.length - 1];
       const canFix = !viewOnly && entries.length > 0;
@@ -286630,6 +286824,15 @@ window.__PREVIEW_DATA__ = {
     const sheetCallbacks = {
       onOpenFormations: () => openFormationList("select"),
       onReselect: () => openFormationList("select"),
+      // 確認枠の系譜の発動表示のタップ先（効果文シート）。戻ると
+      // マスシートを組み直す（シート層が破棄されているため）。
+      onLineageTap: (slot) => {
+        if (slot && slot.megidoId && slot.reishouSummary && slot.reishouSummary.lineage) {
+          openLineageInfo(slot.reishouSummary.lineage.name, slot.megidoId, () => {
+            if (sheetCtx) renderSquareSheet();
+          });
+        }
+      },
       // 敵シートの種タブと耐性アコーディオン（途中状態を変えて
       // 組み直すだけ。記録はしない）。
       onEnemyTab: (name) => {
@@ -287772,34 +287975,6 @@ window.__PREVIEW_DATA__ = {
       if (!enemies.length) return null;
       return { data, members, enemies };
     }
-    function hbombMeGaugeMembers(members) {
-      const data = counterData ? counterData.hbombData : null;
-      const leader = members.find((m) => m.slotIndex === 2);
-      if (!data || !leader || !data.me) return /* @__PURE__ */ new Set();
-      const set = /* @__PURE__ */ new Set();
-      for (const e of data.me.gaugeOnBomb || []) {
-        if (e.leaderId !== leader.id) continue;
-        const slotIdx = ME_SLOT_KEYS.indexOf(e.slot);
-        const m = members.find((mm) => mm.slotIndex === slotIdx);
-        if (!m) continue;
-        const styleCond = String(e.condition || "").split("+").map((s) => s.trim()).find((s) => ["ラッシュ", "カウンター", "バースト"].includes(s));
-        if (styleCond && m.style !== styleCond) continue;
-        set.add(m.id);
-      }
-      return set;
-    }
-    function hbombSecretGauges(members) {
-      const data = counterData ? counterData.hbombData : null;
-      const map = /* @__PURE__ */ new Map();
-      if (!data) return map;
-      for (const m of members) {
-        const rec = data.megido[m.id];
-        if (rec && rec.actions.some((a) => a.secret) && typeof rec.gauge === "number") {
-          map.set(m.id, rec.gauge);
-        }
-      }
-      return map;
-    }
     function hbombActionParts(ctx, field, turnHint) {
       const a = field ? effectiveAction(field, ctx, turnHint || 0) : ctx.action;
       if (a.buttonText) {
@@ -287871,16 +288046,17 @@ window.__PREVIEW_DATA__ = {
       if (!holder.hbomb || holder.hbomb.sig !== sig) {
         holder.hbomb = {
           sig,
-          mode: "ren",
           target: 0,
           field: null,
           hands: [],
-          detonateTurn: 3
+          hypos: []
         };
       }
       const st = holder.hbomb;
       if (st.target >= enemies.length) st.target = 0;
       if (!st.field) st.field = emptyField(enemies);
+      if (!Array.isArray(st.hands)) st.hands = [];
+      if (!Array.isArray(st.hypos)) st.hypos = [];
       const hasWeakAction = formationHasWeakAction(data, members);
       const layout = formationLayout(enemies);
       const fmt = (n) => n.toLocaleString("ja-JP");
@@ -287903,16 +288079,6 @@ window.__PREVIEW_DATA__ = {
       }
       const hbombAttachmentsOf = (e) => (e.debuffs || []).map((d, di) => {
         const turnsText = d.turns >= 99 ? "永続" : `${d.turns}ターン`;
-        if (st.mode === "turn") {
-          const active = d.appliedTurn <= st.detonateTurn && st.detonateTurn < d.appliedTurn + d.turns;
-          return {
-            ref: typeof d.hand === "number" ? d.hand : -1,
-            label: d.type === "防御力低下" ? `防御力低下${Math.round((d.pct || 0) * 100)}%` : d.type,
-            source: [d.byName, d.medium && d.actionName ? `${d.medium}「${d.actionName}」` : ""].filter(Boolean).join(" "),
-            meta: `${d.appliedTurn}ターン目に付与・${turnsText}` + (typeof d.hand === "number" ? `・${d.hand + 1}手目` : "") + (active ? "" : "・起爆時は切れています"),
-            active
-          };
-        }
         return {
           ref: di,
           label: d.type === "防御力低下" ? `防御力低下${Math.round((d.pct || 0) * 100)}%` : d.type,
@@ -287936,93 +288102,74 @@ window.__PREVIEW_DATA__ = {
           bombs: bombEnemies[i].bombs.map((b) => ({
             kind: b.kind,
             boosted: (b.boost || 0) > 0,
-            label: `${bombKindLabel(b.kind)}${Math.round(b.mult * 10) / 10}${b.kind === "ren" ? `・素材${Math.min(b.count || 0, 30)}` : ""}${(b.boost || 0) > 0 ? "↑" : ""}`
+            hypo: Boolean(b.hypo),
+            label: `${b.hypo ? "仮" : ""}${bombKindLabel(b.kind)}${Math.round(b.mult * 10) / 10}${b.kind === "ren" && !b.hypo ? `・素材${Math.min(b.count || 0, 30)}` : ""}${(b.boost || 0) > 0 ? "↑" : ""}`
           }))
         };
       });
-      if (st.mode === "ren") {
-        const field = st.field;
-        const preview2 = previewDetonation(field);
-        const enemyVms2 = hbombEnemyVms(preview2, field.enemies);
-        const actions2 = [];
-        for (const m of members) {
-          for (const actx of memberActions(data, m)) {
-            if (!actionHasEffectAtAnyLevel(actx.action)) continue;
-            if (!hasWeakAction && isTypesOnlyOverall(actx.action)) continue;
-            const chk = checkAction(field, actx, st.target, { secretUsed: field.secretUsed });
-            actions2.push({
-              memberId: m.id,
-              actionKey: actx.action.key,
-              ...hbombActionParts(actx, field, 0),
-              ok: chk.ok,
-              reason: chk.reason
-            });
-          }
-        }
-        const secretBomb = field.enemies.flatMap((e) => e.bombs).find((b) => b.medium === "秘奥義");
-        if (secretBomb) {
-          const holder2 = members.find((m) => m.name === secretBomb.byName);
-          const g = holder2 ? hbombSecretGauges(members).get(holder2.id) : null;
-          if (typeof g === "number") notes.push(`秘奥義は${g}ターン目から使えます`);
-        }
-        return {
-          mode: "ren",
-          rows: layout.rows,
-          enemies: enemyVms2,
-          selectedTarget: st.target,
-          factorText: preview2.simulCount >= 2 ? `同時爆破補正 ×${Math.round(preview2.factor * 10) / 10}（ボム${preview2.simulCount}個）` : null,
-          actions: actions2,
-          detonateTurn: st.detonateTurn,
-          steps: [],
-          clockText: null,
-          clockOk: true,
-          notes
-        };
-      }
-      const rctx = buildReplayCtx(data, members, enemies, {
-        meGaugeMembers: hbombMeGaugeMembers(members),
-        secretGaugeOf: hbombSecretGauges(members)
-      });
-      const replay = replayHands(rctx, st.hands, st.detonateTurn);
-      const preview = replay.preview;
-      const enemyVms = hbombEnemyVms(preview, replay.field.enemies);
-      const steps = replay.steps.map((s, i) => ({
-        index: i,
-        turn: s.turn,
-        label: `${s.memberName} ${s.medium}「${s.actionName}」${s.targetName ? ` → ${s.targetName}` : ""}`,
-        note: s.note,
-        ok: s.ok,
-        reason: s.reason
-      }));
+      const proc = st.hands ? procedureSteps(data, members, enemies, st.hands) : null;
+      const baseField = proc && proc.allOk ? proc.field : st.field;
+      let field = baseField;
+      for (const h of st.hypos) field = applyHypothetical(field, h.enemyIdx, h.kind, h.mult);
+      const preview = previewDetonation(field);
+      const realPreview = st.hypos.length ? previewDetonation(baseField) : preview;
+      const enemyVms = hbombEnemyVms(preview, field.enemies);
       const actions = [];
       for (const m of members) {
         for (const actx of memberActions(data, m)) {
+          if (!actionHasEffectAtAnyLevel(actx.action)) continue;
           if (!hasWeakAction && isTypesOnlyOverall(actx.action)) continue;
-          const probe = probeHand(rctx, replay, {
-            memberId: m.id,
-            actionKey: actx.action.key,
-            target: st.target
-          });
+          const chk = checkAction(baseField, actx, st.target, { secretUsed: baseField.secretUsed });
           actions.push({
             memberId: m.id,
             actionKey: actx.action.key,
-            ...hbombActionParts(actx, replay.field, Math.max(1, replay.turnsUsed)),
-            ok: probe.ok,
-            reason: probe.reason
+            ...hbombActionParts(actx, baseField, 0),
+            ok: chk.ok,
+            reason: chk.reason
           });
         }
       }
+      const fmtMult = (n) => String(Math.round(n * 10) / 10);
+      const fmtFactor = (n) => String(Math.round(n * 10) / 10);
+      const steps = proc && proc.allOk ? proc.steps.map((s, i) => {
+        const moves = [];
+        if (s.multAfter !== s.multBefore) {
+          moves.push(`倍率 ${fmtMult(s.multBefore)}→${fmtMult(s.multAfter)}`);
+        }
+        if (s.factorAfter !== s.factorBefore) {
+          moves.push(`同時爆破 ×${fmtFactor(s.factorBefore)}→×${fmtFactor(s.factorAfter)}`);
+        }
+        if (typeof s.enhancePct === "number") {
+          moves.push(`強化 +${Math.round(s.enhancePct * 100)}%`);
+        }
+        return {
+          index: i,
+          label: `${s.memberName} ${s.medium}「${s.name}」${s.targetName ? ` → ${s.targetName}` : ""}`,
+          moves,
+          weight: s.weight,
+          ok: s.ok,
+          reason: s.reason
+        };
+      }) : [];
+      let conclusionText2 = null;
+      if (st.hypos.length) {
+        const remain = realPreview.perEnemy.map((p, i) => !p.kills && typeof p.shortfall === "number" ? `${enemies[i].name}があと ${fmt(p.shortfall)}` : null).filter(Boolean);
+        conclusionText2 = preview.allKilled ? `仮のボム込みなら全員倒せる（実在の手だけでは${remain.length ? remain.join("、") : "倒し切れない"}）` : "仮のボム込みでも倒し切れない";
+      } else if (proc && proc.steps.length) {
+        conclusionText2 = preview.allKilled ? "この手順で全員倒せる" : `この手順では倒し切れない（${preview.perEnemy.map((p, i) => !p.kills && typeof p.shortfall === "number" ? `${enemies[i].name}があと ${fmt(p.shortfall)}` : null).filter(Boolean).join("、")}）`;
+      }
+      if (proc && proc.allOk && !proc.deadlineOk) {
+        notes.push("導火線の締切を超えている手順です（置いたボムが起爆前に弾ける組み合わせになっています）");
+      }
       return {
-        mode: "turn",
         rows: layout.rows,
         enemies: enemyVms,
         selectedTarget: st.target,
         factorText: preview.simulCount >= 2 ? `同時爆破補正 ×${Math.round(preview.factor * 10) / 10}（ボム${preview.simulCount}個）` : null,
         actions,
-        detonateTurn: st.detonateTurn,
         steps,
-        clockText: st.hands.length ? replay.clockError || `${replay.clockTurn}ターン目に爆発します` : null,
-        clockOk: !replay.clockError && replay.steps.every((s) => s.ok),
+        conclusionText: conclusionText2,
+        hypo: { kinds: ["fast", "heavy", "ren"], targetName: enemies[st.target].name },
         notes
       };
     }
@@ -288100,7 +288247,7 @@ window.__PREVIEW_DATA__ = {
       if (!e) return;
       const content = buildHbombDebuffPopup({
         enemyName: e.name,
-        note: st.mode === "turn" ? "タップすると、その弱体・状態異常を付けた手を取り除きます（その手で付けたボムも一緒に外れます）。" : "タップすると、その弱体・状態異常を取り除きます。",
+        note: "タップすると、その弱体・状態異常を取り除きます（手順の並びは崩れるため、手順の表示は消えます）。",
         items: (e.attachments || []).map((a) => ({
           ref: a.ref,
           label: a.label,
@@ -288109,12 +288256,9 @@ window.__PREVIEW_DATA__ = {
         }))
       }, {
         onRemove: (ref) => {
-          if (st.mode === "turn") {
-            if (typeof ref === "number" && ref >= 0) {
-              st.hands = st.hands.filter((_, i) => i !== ref);
-            }
-          } else if (st.field) {
+          if (st.field) {
             st.field = removeDebuff(st.field, enemyIdx, ref);
+            st.hands = null;
           }
           const next = hbombSectionVmFor(env);
           const left = next && next.enemies[enemyIdx] ? (next.enemies[enemyIdx].attachments || []).length : 0;
@@ -288332,22 +288476,50 @@ window.__PREVIEW_DATA__ = {
       if (!enemies.length || enemies.some((e) => typeof e.hp !== "number")) return null;
       return { data, members, choices, enemies };
     }
-    function kyoenMeTerrainCorrection(slots, applier) {
-      if (!counterData || !counterData.meData) return 0;
+    function kyoenMeSlotEntries(slots, applier) {
+      if (!counterData || !counterData.meData) return [];
       const leaderSlot = slots ? slots[2] : null;
-      if (!leaderSlot || !leaderSlot.megidoId) return 0;
+      if (!leaderSlot || !leaderSlot.megidoId) return [];
       const rec = counterData.meData.megido[leaderSlot.megidoId];
       const me = rec && rec.massEffect;
-      if (!me || !me.slots) return 0;
+      if (!me || !me.slots) return [];
       const entries = me.slots[ME_SLOT_KEYS[applier.slotIndex]] || [];
+      return entries.filter((e) => e && typeof e.effect === "string" && meConditionVerdict(e.condition, applier) === "match");
+    }
+    function kyoenMeTerrainCorrection(slots, applier) {
       let sum = 0;
-      for (const e of entries) {
-        if (!e || typeof e.effect !== "string") continue;
+      for (const e of kyoenMeSlotEntries(slots, applier)) {
         const m = e.effect.match(/地形(?:による)?ダメージが([0-9]+(?:\.[0-9]+)?)%上昇/);
-        if (!m) continue;
-        if (meConditionVerdict(e.condition, applier) === "match") sum += Number(m[1]) / 100;
+        if (m) sum += Number(m[1]) / 100;
       }
       return sum;
+    }
+    function kyoenMeTerrainDurationPlus(slots, applier) {
+      return kyoenMeSlotEntries(slots, applier).some((e) => meEffectTerrainDurationPlus(e.effect));
+    }
+    function kyoenOrbTerrainOf(member) {
+      const orb = member && member.orbId && orbsById ? orbsById.get(member.orbId) : null;
+      if (!orb) return { durationPlus: false, damagePct: 0, orbName: null };
+      return {
+        durationPlus: orbTraitTerrainDurationPlus(orb.trait),
+        damagePct: orbTraitTerrainDamagePct(orb.trait),
+        orbName: orb.name
+      };
+    }
+    function kyoenTerrainDurationPlusFor(slots, applier) {
+      return kyoenOrbTerrainOf(applier).durationPlus || kyoenMeTerrainDurationPlus(slots, applier);
+    }
+    function kyoenTerrainSetupFor(slots, applier) {
+      const orbT = kyoenOrbTerrainOf(applier);
+      const mePlus = kyoenMeTerrainDurationPlus(slots, applier);
+      return {
+        durationPlus: orbT.durationPlus || mePlus,
+        durationSource: orbT.durationPlus ? "orb" : mePlus ? "me" : null,
+        durationOrbName: orbT.durationPlus ? orbT.orbName : null,
+        mePct: kyoenMeTerrainCorrection(slots, applier),
+        orbPct: orbT.damagePct,
+        orbName: orbT.orbName
+      };
     }
     function kyoenSectionVm() {
       return kyoenSectionVmFor(editorKyoenEnv);
@@ -288383,6 +288555,8 @@ window.__PREVIEW_DATA__ = {
           target: 0,
           sim: null,
           lastEvent: null,
+          setupTerrain: null,
+          // 地形決定の補正材料（内訳表示用。kyoenTerrainSetupFor の結果＋適用した持続）
           setupAlloc: null,
           // 地形決定で使う炎上の割り振り（{ uid, hits }）
           allocPopup: null
@@ -288425,20 +288599,23 @@ window.__PREVIEW_DATA__ = {
           const targetRow = rowOfEnemy2(enemies[st.target]);
           const inRange = enemies.map((e, i) => en.action.range === "all" || en.action.range === "row" && rowOfEnemy2(e) === targetRow || en.action.range === "single" && i === st.target);
           const covered = enemies.map((e, i) => !e.flying && !e.terrainNull && inRange[i]);
+          const tSetup = kyoenTerrainSetupFor(env.slots(), en.member);
+          const terrainDuration = en.action.duration + (tSetup.durationPlus ? 1 : 0);
           const sim2 = createSim({
             enemies,
             terrain: {
               mult: en.action.mult,
-              duration: en.action.duration,
+              duration: terrainDuration,
               range: en.action.range,
               anchor: st.target,
               applierAtk: en.member.atk,
               converterLv: CONVERTER_LEVEL,
-              correction: KYOEN_CORRECTION + kyoenMeTerrainCorrection(env.slots(), en.member)
+              correction: KYOEN_CORRECTION + tSetup.mePct + tSetup.orbPct
             },
             covered,
             inRange
           });
+          st.setupTerrain = { ...tSetup, duration: terrainDuration };
           const enSetup = engineAction(en);
           if (en.action.bullet) enSetup.dmgMult = en.action.bullet.dmgMult;
           if (en.action.allocMax !== void 0 && st.setupAlloc && st.setupAlloc.uid === en.uid) {
@@ -288459,7 +288636,7 @@ window.__PREVIEW_DATA__ = {
             if (ch.action.shiftTo) applyShift(sim2, ch.member.id, ch.action.shiftTo);
           }
           st.sim = sim2;
-          st.setupSummary = `${en.member.name}の炎上（倍率${en.action.mult}・${KYOEN_RANGE_LABEL[en.action.range]}）を${cv.member.name}が狂炎化`;
+          st.setupSummary = `${en.member.name}の炎上（倍率${en.action.mult}・${KYOEN_RANGE_LABEL[en.action.range]}）を${cv.member.name}が狂炎化・持続${terrainDuration}ターン${tSetup.durationPlus ? "（+1込み）" : ""}`;
         }
       }
       const enjouChoices = [];
@@ -288489,13 +288666,23 @@ window.__PREVIEW_DATA__ = {
           delayedChoices.push({ uid: ch.uid, label: choiceLabel(ch), sub, on: armed });
         } else if (ch.action.type === "enjou") {
           const ra = resolvedChoice(ch);
-          let sub = ch.action.levels ? `Lv${ra.lv} 倍率${ra.mult}・${ra.duration}ターン・${KYOEN_RANGE_LABEL[ra.range]}（使うたびにLvアップ）` : `倍率${ch.action.mult}・${ch.action.duration}ターン・${KYOEN_RANGE_LABEL[ch.action.range]}`;
-          if (ra.allocMax !== void 0) sub += "・使う時に火の割り振り";
-          if (ch.action.bullet) sub += "・地形決定はバレット消費形";
+          const durPlusText = kyoenTerrainDurationPlusFor(env.slots(), ch.member) ? "・持続+1" : "";
+          const subWith = (plus) => ch.action.levels ? `Lv${ra.lv} 倍率${ra.mult}・${ra.duration}ターン${plus}・${KYOEN_RANGE_LABEL[ra.range]}（使うたびにLvアップ）` : `倍率${ch.action.mult}・${ch.action.duration}ターン${plus}・${KYOEN_RANGE_LABEL[ch.action.range]}`;
+          let sub = subWith(durPlusText);
+          let subPlain = subWith("");
+          if (ra.allocMax !== void 0) {
+            sub += "・使う時に火の割り振り";
+            subPlain += "・使う時に火の割り振り";
+          }
+          if (ch.action.bullet) {
+            sub += "・地形決定はバレット消費形";
+            subPlain += "・地形決定はバレット消費形";
+          }
           enjouChoices.push({
             uid: ch.uid,
             label: choiceLabel(ch),
             sub: formDecorate(ch, sub),
+            subPlain: formDecorate(ch, subPlain),
             on: st.enjouUid === ch.uid
           });
         } else if (ch.action.type === "convert") {
@@ -288616,13 +288803,30 @@ window.__PREVIEW_DATA__ = {
         // ダメージの行き先だけが実ゲームと異なる）。
         kabauNote: enemies.some((e) => e.kabau) ? "敵にかばう持ちがいます。かばうは再現しておらず、直接ダメージの行き先は実ゲームと異なる場合があります。" : "",
         setupSummary: sim ? st.setupSummary : "",
+        // 地形ダメージ補正の内訳（狂炎+100%／ME分／オーブ分）と、
+        // 持続+1 の出どころ。地形決定で合成した材料（st.setupTerrain）
+        // から作る。数には出どころが要るため、地形の表示のすぐ下に
+        // 置く（builder 側）。
+        terrainNote: sim && st.setupTerrain ? (() => {
+          const t = st.setupTerrain;
+          const pctText = (p) => `${Math.round(p * 100)}%`;
+          const parts = [`狂炎+100%`];
+          if (t.mePct > 0) parts.push(`ME+${pctText(t.mePct)}`);
+          if (t.orbPct > 0) parts.push(`オーブ+${pctText(t.orbPct)}`);
+          let text = `地形ダメージ補正の内訳: ${parts.join("・")}`;
+          if (t.durationPlus) {
+            text += t.durationSource === "orb" ? `／持続+1はオーブ「${t.durationOrbName}」の特性` : "／持続+1はMEの枠効果";
+          }
+          return text;
+        })() : "",
         enjouChoices,
         convertChoices,
         fireChoices,
         groundChoices,
         delayedChoices,
         shiftChoices,
-        relayChoices: sim ? enjouChoices : [],
+        // 敷き直しのチップでは持続+1 を出さない（足し直さないため）。
+        relayChoices: sim ? enjouChoices.map((c) => ({ ...c, sub: c.subPlain })) : [],
         eventText: sim ? st.lastEvent || "" : "",
         reserveText: sim && sim.reserves && sim.reserves.length ? sim.reserves.map((r) => `リザーブ: ${r.label}（あと${r.turnsLeft}ターン・ターン終了時に発動）`).join("／") : "",
         enemies: enemyVms,
@@ -289147,7 +289351,7 @@ window.__PREVIEW_DATA__ = {
       }).map((r) => {
         const statParts = r.stats ? ["hp", "atk", "def", "spd"].filter((k) => typeof r.stats[k] === "number").map((k) => `${REISHOU_STAT_LABEL[k]}+${r.stats[k]}`) : [];
         const meta2 = [
-          r.lineage ? `系譜: ${r.lineage}` : "系譜: なし",
+          r.lineage ? `系譜: ${r.lineage}${typeof r.lineagePoints === "number" ? ` ${r.lineagePoints}p` : ""}` : "系譜: なし",
           statParts.join("・"),
           r.size ? `大きさ: ${r.size}` : "",
           r.effects || ""
@@ -289165,6 +289369,7 @@ window.__PREVIEW_DATA__ = {
           // 行の3行固定の材料（2026-11-25 再設計）: meta の連結文と
           // 同じ材料を、名前の横／ステータス行／効果行に分けて渡す。
           lineage: r.lineage || null,
+          lineagePoints: typeof r.lineagePoints === "number" ? r.lineagePoints : null,
           size: r.size || null,
           statsText: statParts.join("・"),
           effectsText: r.effects || "",
@@ -289190,11 +289395,26 @@ window.__PREVIEW_DATA__ = {
         next.splice(idx, 1);
         return spdWithEquip(next);
       })();
+      const lineageTalliesVm = lineageTallies(
+        picked.map((rid) => reishouById ? reishouById.get(rid) : null).filter(Boolean)
+      ).map((t) => {
+        const st = lineageStateOf(member.id, t.lineage);
+        return {
+          name: t.lineage,
+          count: t.count,
+          points: t.points,
+          level: st.level,
+          styleOk: st.styleOk,
+          lackText: st.lackText,
+          toLv2Text: st.level === 1 ? `あと${LINEAGE_LV2_POINTS - t.points}pでLv2` : null
+        };
+      });
       const vm = {
         memberName: member.name,
         query: reishouPickCtx.query,
         lineages,
         lineageFilter: reishouPickCtx.lineage,
+        lineageTallies: lineageTalliesVm,
         filterOpen: Boolean(reishouPickCtx.filterOpen),
         slots,
         activeSlot: reishouPickCtx.slotIndex,
@@ -289235,6 +289455,12 @@ window.__PREVIEW_DATA__ = {
         if (!reishouPickCtx) return;
         reishouPickCtx.lineage = lineage;
         renderReishouPicker();
+      },
+      onLineageInfo: (lineage) => {
+        if (!reishouPickCtx) return;
+        openLineageInfo(lineage, reishouPickCtx.megidoId, () => {
+          if (reishouPickCtx) renderReishouPicker();
+        });
       },
       onToggleFilter: () => {
         if (!reishouPickCtx) return;
@@ -290235,20 +290461,18 @@ window.__PREVIEW_DATA__ = {
       rerender: () => renderBuilder()
     };
     function makeHbombHandlers(env) {
+      const rebuildField = (ctx, st) => {
+        const proc = procedureSteps(ctx.data, ctx.members, ctx.enemies, st.hands || []);
+        st.field = proc.field;
+      };
       return {
-        onHbombMode: (mode) => {
-          const holder = env.state();
-          if (!holder || !holder.hbomb) return;
-          holder.hbomb.mode = mode;
-          env.rerender();
-        },
         onHbombTarget: (index) => {
           const holder = env.state();
           if (!holder || !holder.hbomb) return;
           holder.hbomb.target = index;
           env.rerender();
         },
-        onHbombRenAction: (memberId, actionKey) => {
+        onHbombAction: (memberId, actionKey) => {
           const holder = env.state();
           if (!holder || !holder.hbomb) return;
           const ctx = env.context();
@@ -290256,39 +290480,57 @@ window.__PREVIEW_DATA__ = {
           const st = holder.hbomb;
           const actx = memberActions(ctx.data, ctx.members.find((m) => m.id === memberId) || {}).find((c) => c.action.key === actionKey);
           if (!actx) return;
-          const next = applyAction(st.field, actx, st.target, 0);
-          if (next) st.field = next;
+          if (!st.hands) {
+            const next = applyAction(st.field, actx, st.target, 0);
+            if (next) st.field = next;
+            env.rerender();
+            return;
+          }
+          const proc = procedureSteps(ctx.data, ctx.members, ctx.enemies, st.hands);
+          if (!applyAction(proc.field, actx, st.target, 0)) {
+            env.rerender();
+            return;
+          }
+          st.hands = [...st.hands, { memberId, actionKey, target: st.target }];
+          rebuildField(ctx, st);
           env.rerender();
         },
         onHbombRemoveBomb: (enemyIdx, bombIdx) => {
           const holder = env.state();
           if (!holder || !holder.hbomb || !holder.hbomb.field) return;
-          holder.hbomb.field = removeBomb(holder.hbomb.field, enemyIdx, bombIdx);
+          const st = holder.hbomb;
+          const baseCount = st.field.enemies[enemyIdx] ? st.field.enemies[enemyIdx].bombs.length : 0;
+          if (bombIdx >= baseCount) {
+            const hypoIdxs = (st.hypos || []).map((h, i) => h.enemyIdx === enemyIdx ? i : -1).filter((i) => i >= 0);
+            const at = hypoIdxs[bombIdx - baseCount];
+            if (typeof at === "number") st.hypos = st.hypos.filter((_, i) => i !== at);
+          } else {
+            st.field = removeBomb(st.field, enemyIdx, bombIdx);
+            st.hands = null;
+          }
           env.rerender();
         },
         onHbombDebuffs: (enemyIdx) => {
           openHbombDebuffPopup(env, enemyIdx);
         },
-        onHbombAddHand: (memberId, actionKey) => {
+        onHbombRemoveStep: (index) => {
           const holder = env.state();
-          if (!holder || !holder.hbomb) return;
-          holder.hbomb.hands = [...holder.hbomb.hands, {
-            memberId,
-            actionKey,
-            target: holder.hbomb.target
-          }];
+          if (!holder || !holder.hbomb || !holder.hbomb.hands) return;
+          const ctx = env.context();
+          if (!ctx) return;
+          const st = holder.hbomb;
+          st.hands = st.hands.slice(0, index);
+          rebuildField(ctx, st);
           env.rerender();
         },
-        onHbombRemoveHand: (index) => {
+        onHbombHypo: (kind, mult) => {
           const holder = env.state();
           if (!holder || !holder.hbomb) return;
-          holder.hbomb.hands = holder.hbomb.hands.filter((_, i) => i !== index);
-          env.rerender();
-        },
-        onHbombTurn: (turn) => {
-          const holder = env.state();
-          if (!holder || !holder.hbomb) return;
-          holder.hbomb.detonateTurn = turn;
+          const st = holder.hbomb;
+          const m = Number(mult);
+          if (!["fast", "heavy", "ren"].includes(kind)) return;
+          if (!Number.isFinite(m) || m <= 0) return;
+          st.hypos = [...st.hypos || [], { enemyIdx: st.target, kind, mult: m }];
           env.rerender();
         },
         onHbombOmakase: () => {
@@ -290297,17 +290539,13 @@ window.__PREVIEW_DATA__ = {
           const ctx = env.context();
           if (!ctx) return;
           const st = holder.hbomb;
-          if (st.mode === "ren") {
-            const sol = solveComposition(ctx.data, ctx.members, ctx.enemies);
-            st.field = sol.field;
-          } else {
-            const rctx = buildReplayCtx(ctx.data, ctx.members, ctx.enemies, {
-              meGaugeMembers: hbombMeGaugeMembers(ctx.members),
-              secretGaugeOf: hbombSecretGauges(ctx.members)
-            });
-            const sol = solveSequence(rctx, st.detonateTurn);
-            st.hands = sol.hands;
-          }
+          const sol = solveComposition(ctx.data, ctx.members, ctx.enemies);
+          st.field = sol.field;
+          st.hands = sol.hands.map((h) => ({
+            memberId: h.memberId,
+            actionKey: h.actionKey,
+            target: h.target
+          }));
           env.rerender();
         },
         onHbombReset: () => {
@@ -290317,6 +290555,7 @@ window.__PREVIEW_DATA__ = {
           if (!ctx) return;
           holder.hbomb.field = emptyField(ctx.enemies);
           holder.hbomb.hands = [];
+          holder.hbomb.hypos = [];
           env.rerender();
         }
       };
@@ -290562,6 +290801,17 @@ window.__PREVIEW_DATA__ = {
         buildCtx.orbCt = null;
         buildCtx.orbKind = null;
         renderOrbPicker();
+      },
+      onLineageTap: (index) => {
+        if (!buildCtx) return;
+        const slot = buildCtx.slots[index];
+        if (!slot || !slot.megidoId) return;
+        const sum = reishouSlotSummary(slot.megidoId);
+        if (sum && sum.lineage) {
+          openLineageInfo(sum.lineage.name, slot.megidoId, () => {
+            if (buildCtx) renderBuilder();
+          });
+        }
       },
       onReishouTap: (index) => {
         if (!buildCtx) return;
@@ -291086,7 +291336,10 @@ window.__PREVIEW_DATA__ = {
         states,
         viewOnly: !floorReached(derived, viewFloor),
         // 点滅は今いる階のマップだけ（閲覧中の先の階では「次」を主張しない）。
+        // 点滅の対象は解放可能な候補全部（2026-11-27 マスター決定・案A）。
+        // nextId は代表の1つで、初期スクロール位置の目当てに使う。
         nextId: viewFloor === derived.currentFloor ? nextSquareId(structure, derived.cleared, viewFloor) : null,
+        nextIds: viewFloor === derived.currentFloor ? nextSquareIds(structure, derived.cleared, viewFloor) : null,
         onTapSquare: (squareId) => openSquare(squareId)
       });
       wrap.append(mapHost);
