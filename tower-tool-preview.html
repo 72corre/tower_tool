@@ -1920,6 +1920,16 @@ button.lineage-tally-row.active {
 .hbomb-head { display: flex; align-items: center; gap: 8px; }
 .hbomb-head .build-section-title { margin: 0; flex: 1; padding: 6px 10px; }
 .hbomb-omakase-btn { background: var(--main); color: var(--main-text); border-color: var(--main); font-weight: 700; }
+/* おまかせの探索中表示（版187）: 菫の輪の回る印＋「計算中……」。
+   回転は transform のアニメーションなので、探索でメインスレッド
+   が塞がれている間も合成側で回り続ける。 */
+.hbomb-busy { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.hbomb-spinner { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; border: 3px solid var(--main-band); border-top-color: var(--main); animation: hbomb-spin 0.9s linear infinite; }
+.hbomb-busy-text { font-size: 16px; font-weight: 700; color: var(--main-bright); }
+@keyframes hbomb-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .hbomb-spinner { animation: none; }
+}
 .hbomb-reset-btn { font-size: 12px; }
 .hbomb-field { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
 .hbomb-row { display: flex; gap: 6px; }
@@ -191426,9 +191436,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -191446,9 +191456,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -191468,7 +191478,7 @@ window.__PREVIEW_DATA__ = {
           "skills": {
             "awakened": "「高揚のまじない」味方前列にスキルフォトンを1つ追加する",
             "skill": "「魔女の贈り物」敵全体にエレキ状態を付与する。さらに自身以外の味方全体の覚醒ゲージを+1する",
-            "ultimate": "「カラミティボルト」敵全体に攻撃力の0.8倍の5連続雷ダメージ"
+            "ultimate": "「カラミティボルト」敵全体に攻撃力0.8倍の5連続雷ダメージ"
           },
           "leader": true,
           "race": [
@@ -191486,9 +191496,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -191506,9 +191516,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -194908,9 +194918,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -194928,9 +194938,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -194950,7 +194960,7 @@ window.__PREVIEW_DATA__ = {
           "skills": {
             "awakened": "「高揚のまじない」味方前列にスキルフォトンを1つ追加する",
             "skill": "「魔女の贈り物」敵全体にエレキ状態を付与する。さらに自身以外の味方全体の覚醒ゲージを+1する",
-            "ultimate": "「カラミティボルト」敵全体に攻撃力の0.8倍の5連続雷ダメージ"
+            "ultimate": "「カラミティボルト」敵全体に攻撃力0.8倍の5連続雷ダメージ"
           },
           "leader": true,
           "race": [
@@ -194968,9 +194978,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -194988,9 +194998,9 @@ window.__PREVIEW_DATA__ = {
           "spd": 216,
           "trait": "「落雷への生贄」自身のアタックが雷ダメージになる。戦闘不能時、敵全体に攻撃力の0.5倍の3連続雷ダメージ",
           "skills": {
-            "awakened": "「数珠繋」敵横一列に攻撃力の0.75倍の3連続雷ダメージ",
-            "skill": "「スキルスケア」敵単体に攻撃力の0.5倍の3連続雷ダメージ",
-            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力の1倍の3連続雷ダメージ"
+            "awakened": "「数珠繋」敵横一列に攻撃力0.75倍の3連続雷ダメージ",
+            "skill": "「スキルスケア」敵単体に攻撃力0.5倍の3連続雷ダメージ",
+            "ultimate": "「ピストゥピストゥ」敵全体に攻撃力1倍の3連続雷ダメージ"
           },
           "leader": false,
           "race": [
@@ -282734,12 +282744,19 @@ window.__PREVIEW_DATA__ = {
     const head = el3("div", "hbomb-head");
     head.append(el3("div", "build-section-title", "ハイドロボムの計画"));
     const omakase = el3("button", "hbomb-omakase-btn", "おまかせ");
+    if (hb.busy) omakase.disabled = true;
     omakase.addEventListener("click", () => cb.onHbombOmakase());
     head.append(omakase);
     const reset = el3("button", "hbomb-reset-btn", "空にする");
     reset.addEventListener("click", () => cb.onHbombReset());
     head.append(reset);
     sec.append(head);
+    if (hb.busy) {
+      const busy = el3("div", "hbomb-busy");
+      busy.append(el3("span", "hbomb-spinner"));
+      busy.append(el3("span", "hbomb-busy-text", "計算中……"));
+      sec.append(busy);
+    }
     const field = el3("div", "hbomb-field");
     for (const row of hb.rows) {
       const rowEl = el3("div", "hbomb-row");
@@ -289923,6 +289940,7 @@ window.__PREVIEW_DATA__ = {
         rows: layout.rows,
         enemies: enemyVms,
         selectedTarget: st.target,
+        busy: Boolean(st.busy),
         factorText: preview.simulCount >= 2 ? `同時爆破補正 ×${Math.round(preview.factor * 10) / 10}（ボム${preview.simulCount}個）` : null,
         actions,
         steps,
@@ -292297,14 +292315,30 @@ window.__PREVIEW_DATA__ = {
           const ctx = env.context();
           if (!ctx) return;
           const st = holder.hbomb;
-          const sol = solveComposition(ctx.data, ctx.members, ctx.enemies);
-          st.field = sol.field;
-          st.hands = sol.hands.map((h) => ({
-            memberId: h.memberId,
-            actionKey: h.actionKey,
-            target: h.target
-          }));
+          if (st.busy) return;
+          st.busy = true;
           env.rerender();
+          const run = () => {
+            try {
+              if (holder.hbomb === st) {
+                const sol = solveComposition(ctx.data, ctx.members, ctx.enemies);
+                st.field = sol.field;
+                st.hands = sol.hands.map((h) => ({
+                  memberId: h.memberId,
+                  actionKey: h.actionKey,
+                  target: h.target
+                }));
+              }
+            } finally {
+              st.busy = false;
+              env.rerender();
+            }
+          };
+          if (typeof requestAnimationFrame === "function") {
+            requestAnimationFrame(() => setTimeout(run, 0));
+          } else {
+            setTimeout(run, 0);
+          }
         },
         onHbombReset: () => {
           const holder = env.state();
