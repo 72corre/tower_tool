@@ -555,7 +555,6 @@ input, textarea, select { font-size: 16px; }
 
 /* マスのシート（M3〜M11） */
 .sheet-state { color: var(--muted); font-size: 16px; margin: 0 0 8px; }
-.sheet-state-inline { color: var(--muted); font-size: 16px; font-weight: normal; margin-left: 8px; white-space: nowrap; }
 .sheet-past {
   display: flex;
   align-items: center;
@@ -1730,6 +1729,7 @@ input, textarea, select { font-size: 16px; }
 .build-text-input, .build-memo-input { width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 16px; /* iOS の自動拡大対策（旧 14px） */ }
 .build-memo-input { min-height: 64px; resize: vertical; }
 .build-slot-reishou { font-size: 12px; padding: 4px 1px; margin-top: 4px; width: 100%; text-align: left; }
+.build-slot-clear { font-size: 12px; padding: 4px 1px; margin-top: 4px; width: 100%; }
 /* 枠の霊宝の圧縮表示（2026-11-19）: 個数のチップ＋専用霊宝の印＋
    素早さに効く分だけの注記。印は小さな枠つき1文字、注記は名前＋
    ↑↓と色つきの数値（内訳と同じ統一表記）。 */
@@ -2275,7 +2275,7 @@ button, select, input, a { touch-action: manipulation; }
 .chain-action-x, .chain-prob-badge, .chain-action-photon, .chain-member-chip,
 .hbomb-bomb, .hbomb-debuff, .hbomb-tab, .hbomb-chip, .hbomb-step,
 .kyoen-chip, .kyoen-enemy, .megido-toggle, .megido-expand,
-.build-slot-orb, .build-slot-reishou, .pick-btn, .hbomb-popup-item,
+.build-slot-orb, .build-slot-reishou, .build-slot-clear, .pick-btn, .hbomb-popup-item,
 .megido-select-pick {
   box-shadow: none;
 }

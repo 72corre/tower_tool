@@ -908,7 +908,7 @@ export function flagSectionNode(rows) {
 //                sub: { holderName, lines } | null, subNote }
 //              | { leaderName, state: 'missing' } | null,
 //       meNote }
-// cb: { onSlotTap, onOrbTap, onReishouTap, onSave, onCancel,
+// cb: { onSlotTap, onOrbTap, onReishouTap, onClearSlot, onSave, onCancel,
 //       onOpenEnemyPicker, onToggleTargetFloor, onCustomTagsChange,
 //       onNotesChange, onBandTap }
 // 戻り値: { content, actionBar }（actionBar は警告＋ボタンの固定部。
@@ -1072,6 +1072,17 @@ export function buildFormationEditor(vm, cb) {
         reiBtn.dataset.slotIndex = String(slot.index);
         reiBtn.addEventListener('click', () => cb.onReishouTap(slot.index));
         cell.append(reiBtn);
+      }
+      if (typeof cb.onClearSlot === 'function') {
+        // 枠を空にする（2026-12-08 誤り報告の修正）: 空にする処理は
+        // main 側にあったが、それを呼ぶ画面部品がどこにも無かった。
+        // ピッカーには置かない決定（2026-11-25）の受け手として、
+        // エディタの枠セルに置く。文言は他のピッカーの「外す」に
+        // 揃える（対象はこの枠全体: メギド・オーブ・霊宝を空にする）。
+        const clearBtn = el('button', 'build-slot-clear', '外す');
+        clearBtn.dataset.slotIndex = String(slot.index);
+        clearBtn.addEventListener('click', () => cb.onClearSlot(slot.index));
+        cell.append(clearBtn);
       }
     }
     grid.append(cell);

@@ -8573,6 +8573,16 @@ async function boot() {
       buildCtx.classFilter = null;
       renderSlotCandidates();
     },
+    // 枠を空にする（エディタの枠セルの「外す」から。2026-12-08
+    // 誤り報告の修正）: 候補ピッカー側の onClearSlot と同じ初期化を、
+    // エディタでは枠の指定つきで行う。
+    onClearSlot: (index) => {
+      if (!buildCtx) return;
+      buildCtx.slots[index] = {
+        megidoId: null, orbId: null, reishouIds: [], leaderSkill: '',
+      };
+      renderBuilder();
+    },
     onOrbTap: (index) => {
       if (!buildCtx) return;
       buildCtx.slotIndex = index;

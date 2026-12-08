@@ -685,16 +685,13 @@ export function buildSquareSheet(vm, cb) {
     return { content, actionBar: null };
   }
 
-  // 探索マスでは、状態（○F ／ 解放可能など）を見出しの横に置く
-  // （2026-11-25 マスター指示。それ以外は従来どおり見出しの下の行）。
-  if (vm.mode === 'explore' && vm.stateText) {
-    const titleEl = el('h2', 'sheet-title', vm.title);
-    titleEl.append(el('span', 'sheet-state-inline', vm.stateText));
-    content.append(titleEl);
-  } else {
-    content.append(el('h2', 'sheet-title', vm.title));
-    content.append(el('p', 'sheet-state', vm.stateText));
-  }
+  // 状態（○F ／ 解放可能など）は全マス共通で見出しの下の行に出す
+  // （戦闘マスと同じ形）。探索マスだけ見出しの横に横並びにしていた
+  // （2026-11-25 マスター指示）が、長い状態文が見出し行を押し広げ、
+  // 右端の閉じるボタンが画面外に出て押せなくなる不具合があったため、
+  // 横並びは廃止した（2026-12-08 誤り報告の修正）。
+  content.append(el('h2', 'sheet-title', vm.title));
+  content.append(el('p', 'sheet-state', vm.stateText));
 
   // 先頭ブロック: 過去の結果の手渡し（M3。判断の前に出す）
   if (vm.pastSummary) {
