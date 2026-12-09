@@ -1444,14 +1444,13 @@ export function buildSlotCandidates(vm, cb) {
       line2.append(noteMarkEl());
     }
     // 後の階の印: 需要の文そのものではなく、黄の座布団チップを
-    // ✓の印の隣に出す（J7 の黄座布団と整合）。材料は noteLines の
-    // 需要行（従来の判定のまま）。文言は最も近い階入りの
-    // 「{N}階で出番の可能性」（2026-11-27 マスター指示。階は
-    // main 側が需要の材料から組む row.demandFloor）。階が無い
-    // 材料の時だけ従来文言に倒す（通常の経路では需要の材料から
-    // 必ず階が取れるため、倒れるのは材料の無い組み立てだけ）。
-    const hasDemand = (row.noteLines || [])
-      .some((n) => n.startsWith('後の階で出番がある可能性あり'));
+    // ✓の印の隣に出す（J7 の黄座布団と整合）。判定は文言ではなく
+    // 数値で見る（版193: 注記行の文言変更で旧文言の startsWith
+    // 判定が常に外れ、チップと理由行が出なくなっていた）。文言は
+    // 最も近い階入りの「{N}階で出番の可能性」（2026-11-27
+    // マスター指示。階は main 側が需要の材料から組む
+    // row.demandFloor）。
+    const hasDemand = typeof row.demandFloor === 'number';
     if (hasDemand) {
       const demandText = typeof row.demandFloor === 'number'
         ? `${row.demandFloor}階で出番の可能性`
