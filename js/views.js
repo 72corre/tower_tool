@@ -645,10 +645,11 @@ export function renderMap(root, { floorEntry, adjacency, states, viewOnly, onTap
   // 同寸のステージ内にだけ敷くので、端点（セル中心の割合）が実中心と
   // 一致する。
   //
-  // セルの大きさは全階固定する: 列トラック 74px、行 56px（マスは
-  // margin 3px を引いた 68×50）。基準は中間の階（5列、11〜19F。6列
-  // の階は無い）が幅390px（内容幅374px）で描く実寸で、トラックは
-  // 374/5 ≒ 74.8px、マスは約68.8×50px。
+  // セルの大きさは全階固定する: 列トラック 72px、行 56px（マスは
+  // margin 2px を引いた 68×52。版194の4pxグリッド調整で列74→72px・
+  // margin 3→2pxに寄せ、マスの幅68pxは維持した）。基準は中間の階
+  // （5列、11〜19F。6列の階は無い）が幅390px（内容幅374px）で描く
+  // 実寸で、トラックは 374/5 ≒ 74.8px、マスは約68.8×50pxだった。
   // 収まりの問題はマスを伸縮させず地図側で吸収する（ui-flow 追記12
   // の決定）: 列の少ない階はグリッドがコンテナより細くなり、ステー
   // ジごと中央に寄る。列の多い階（7列・9列）はステージがコンテナ
@@ -686,7 +687,7 @@ export function renderMap(root, { floorEntry, adjacency, states, viewOnly, onTap
   stage.append(svg);
 
   const gridEl = el('div', 'map-grid');
-  gridEl.style.gridTemplateColumns = `repeat(${cols}, 74px)`;
+  gridEl.style.gridTemplateColumns = `repeat(${cols}, 72px)`;
   gridEl.style.gridTemplateRows = `repeat(${rows}, 56px)`;
   let startCell = null;
   let nextCell = null;
