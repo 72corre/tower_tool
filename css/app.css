@@ -635,6 +635,38 @@ input, textarea, select { font-size: 16px; }
   gap: var(--sp-1);
   margin-bottom: var(--sp-2);
 }
+/* 戦旗の対象範囲の帯（2026-12-12 ユーザー決定）: 枠グリッドと
+   同じ5列・同じ列間で、対象枠ごとに区切る。成立は実線・菫、
+   不成立（空き枠含む）は点線・灰。帯自体は高さ4pxで枠の中身に
+   触れない。名札「戦旗：左／戦旗：右」は説明文の代わりに各段へ
+   付け、対象外側の空き2列（左陣なら枠4・5側、右陣なら枠1・2側）
+   に12pxで置く。名札は帯の線に寄せる（2026-12-12 ユーザー指示:
+   左陣は「ーーー戦旗：左」、右陣は「戦旗：右ーーー」）。段の高さは
+   名札の行送り16pxに合わせ、帯は中央に
+   そろえる。色は帯の実線と同じ菫系（文字用 --main-bright）。 */
+.flag-bands { margin-top: -4px; margin-bottom: var(--sp-2); }
+.flag-band:first-child { margin-top: 0; }
+.flag-band {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-1);
+  height: 16px;
+  margin-top: var(--sp-1);
+  align-items: center;
+}
+.flag-band-label {
+  grid-row: 1;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--main-bright);
+  white-space: nowrap;
+}
+.flag-band-left .flag-band-label { grid-column: 4 / 6; }
+.flag-band-right .flag-band-label { grid-column: 1 / 3; text-align: right; }
+.flag-seg { grid-row: 1; height: 4px; }
+.flag-seg-on { background: var(--main); border-radius: 2px; }
+.flag-seg-off { border-top: 4px dotted var(--muted); opacity: 0.55; }
 .slot-cell {
   min-width: 0;
   background: var(--surface-muted);

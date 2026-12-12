@@ -71,7 +71,7 @@ import {
   classifyProseTactic, demandRangeEndFloor, normalizePoleName,
   summarizeMeEffects, ME_SLOT_KEYS, meSlotConditions, meSlotMatches, meRowFits,
   meConditionVerdict, subMeOccurrence, meWithSubOverwrite, meWithoutThirdRow,
-  flagCheckFor,
+  flagCheckFor, flagBandsFor,
 } from './counter.js';
 import {
   mechanicNoteLines, kabauPartyNotes, enemyMechanicNotes,
@@ -6654,6 +6654,7 @@ async function boot() {
       leaderMissing,
       meFit: meFitVm(),
       flag: restricted ? null : flagVm(),
+      flagBands: restricted ? null : flagBandsVm(),
       hadanJiware: restricted ? null : hadanJiwareVm(),
       withstand: restricted ? null : withstandVm(),
       damageEstimate: restricted ? null : damageEstimateVm(),
@@ -7126,6 +7127,28 @@ async function boot() {
   function flagVm() {
     if (!buildCtx) return null;
     return flagRowsForSlots(buildCtx.slots);
+  }
+
+  // 戦旗の対象範囲の帯（2026-12-12 ユーザー決定）: 枠グリッドの
+  // 下に出す陣ごとの帯の材料。判定は counter.js の flagBandsFor
+  // （条件チェックと同じ flagCheckFor を使う）。制限下では戦旗
+  // 自体が成立しないため出さない（vm 側で null にする）。
+  function flagBandsVm() {
+    if (!buildCtx || !counterData || !counterData.flagData) return null;
+    const holders = counterData.flagData.holders || [];
+    if (holders.length === 0) return null;
+    const byHolderId = new Map(holders.map((h) => [h.megidoId, h]));
+    const present = [];
+    const members = buildCtx.slots.map((slot) => {
+      const m = slot && slot.megidoId ? byId.get(slot.megidoId) : null;
+      if (slot && slot.megidoId && byHolderId.has(slot.megidoId)) {
+        present.push(byHolderId.get(slot.megidoId));
+      }
+      return m ? { style: m.style, className: m.class } : null;
+    });
+    if (present.length === 0) return null;
+    const bands = flagBandsFor(present, members);
+    return bands.length > 0 ? bands : null;
   }
 
   // 戦旗の条件チェックの行（枠の並びから組み立てる。エディタの

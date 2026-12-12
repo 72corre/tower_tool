@@ -1808,6 +1808,37 @@ export function flagCheckFor(holder, members) {
   return { met, filled };
 }
 
+// 戦旗の対象範囲の帯（2026-12-12 ユーザー決定）: 編成エディタの
+// 5枠の下に、陣ごとの帯を出すための材料。holders は編成にいる
+// 保持者のレコード配列、members は編成5枠の { style, className }
+// | null。同じ側に保持者が複数いる場合は1段にまとめ、対象枠の
+// メギドがその側の保持者のうち誰かの条件をみたせば成立（実線）と
+// する（段数を陣の数までに抑えて画面をうるさくしないため。
+// 保持者ごとの内訳は条件チェックの区画が担う）。空き枠は未成立。
+// 戻り値: [{ target: 'left'|'right', segments: [{ pos, met }] }]
+//   segments は枠1〜5の全部（範囲外は met: null）。
+export function flagBandsFor(holders, members) {
+  const bands = [];
+  for (const target of ['left', 'right']) {
+    const side = (holders || []).filter((h) => h && h.target === target);
+    if (side.length === 0) continue;
+    const range = new Set();
+    const met = new Set();
+    for (const h of side) {
+      for (const pos of h.slots || []) range.add(pos);
+      for (const pos of flagCheckFor(h, members).met) met.add(pos);
+    }
+    bands.push({
+      target,
+      segments: [1, 2, 3, 4, 5].map((pos) => ({
+        pos,
+        met: range.has(pos) ? met.has(pos) : null,
+      })),
+    });
+  }
+  return bands;
+}
+
 // ---- サブマスエフェクト（第3ME）の発生判定と上書き ----
 // 正本: corpus-status/サブマスエフェクト.json（ユーザー提供の定義文）。
 // 規則:

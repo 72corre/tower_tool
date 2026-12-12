@@ -1118,6 +1118,41 @@ export function buildFormationEditor(vm, cb) {
   }
   content.append(grid);
 
+  // (2.1) 戦旗の対象範囲の帯（2026-12-12 ユーザー決定）: 戦旗持ちが
+  // 編成にいる時、枠グリッドの下に陣ごとの帯を出す。対象枠ごとに
+  // 区切り、その枠のメギドが発揮条件をみたせば実線・菫、みたさな
+  // ければ（空き枠も）点線・灰。どちらの陣かは不成立でも見える。
+  // 枠全面を光らせる形にはしない（うるさいため却下済み）。
+  // 線が何かは説明文ではなく名札だけで伝える（同日ユーザー決定）:
+  // 各段の対象外側の空き2列に「戦旗：左／戦旗：右」を置き、名札は
+  // 帯の線に寄せる（左陣は線の直後、右陣は線の直前。同日ユーザー
+  // 指示）。帯の枠との対応をずらさず、対象範囲の読み取りも邪魔しない。
+  // vm.flagBands: [{ target: 'left'|'right',
+  //                  segments: [{ pos, met: true|false|null }] }]
+  if (Array.isArray(vm.flagBands) && vm.flagBands.length > 0) {
+    const bands = el('div', 'flag-bands');
+    for (const band of vm.flagBands) {
+      const row = el('div', `flag-band flag-band-${band.target}`);
+      row.setAttribute('aria-label',
+        band.target === 'left' ? '戦旗の対象: 左陣（枠1・2・3）' : '戦旗の対象: 右陣（枠3・4・5）');
+      const label = el('span', 'flag-band-label',
+        band.target === 'left' ? '戦旗：左' : '戦旗：右');
+      label.setAttribute('aria-hidden', 'true');
+      row.append(label);
+      for (const seg of band.segments) {
+        const cls = seg.met === null
+          ? 'flag-seg flag-seg-none'
+          : seg.met ? 'flag-seg flag-seg-on' : 'flag-seg flag-seg-off';
+        const segEl = el('div', cls);
+        segEl.dataset.pos = String(seg.pos);
+        segEl.style.gridColumn = String(seg.pos);
+        row.append(segEl);
+      }
+      bands.append(row);
+    }
+    content.append(bands);
+  }
+
   // (2.4) 有効になっているギミック（SW92、問題E。旧「対策の行」。
   // 見出しは 2026-11-25 マスター決定で変更）: 脅威ごとに、判定の範囲を
   // そのまま文章にした行を並べる。「対策済み」の一括り断定と件数の
