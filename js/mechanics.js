@@ -374,7 +374,7 @@ export function enemyReceivingNotes(fact) {
     lines.push('一撃が大きい単体攻撃がある。ボティスなら攻撃を1回無効化でき、ラウムCは致死ダメージで一度踏み止まる');
   }
   if (actions.some((a) => a.hits >= 2 && a.mult !== null && a.mult <= 1.0)) {
-    lines.push('1ヒットが小さい多段攻撃がある。小さいダメージを無効化できるブニ（最大HPの15%以下）やザガン（20%以下）で受けると、ヒットを消せる');
+    lines.push('1ヒットが小さい多段攻撃がある。小さいダメージを無効化できるブニ（最大HPの20%以下）やザガン（25%以下）で受けると、ヒットを消せる');
   }
   // 1トップ・1ボトム: 攻撃の届く列が片方だけなら、その列を
   // 1体に絞れる（確定記録）。届く列はクラスで決まる: ファイターと
@@ -1126,11 +1126,20 @@ export function estimateFalls({ fact, mults, allies }) {
             || (!attack.frontRow && !attack.backRow)));
       if (!targeted) continue;
       const base = attack.stat * attack.mult - (attack.ignoreDef ? 0 : ally.def);
-      const perHit = base <= 0 ? 1
+      let perHit = base <= 0 ? 1
         : Math.max(1, Math.floor(Math.floor(base)
           * classFactorFor(attack.attackerClass, ally.row)
           * attack.comboFactor
           * damageReductionFactor(ally.reductions, attack)));
+      // 常時成立するダメージブロック（アスモデウスRの第2特性。
+      // ally.blockThreshold は呼び出し側が成立条件を満たす時だけ
+      // 渡す）は、1発ごとに判定して閾値以下を0にする（2026-12-12）。
+      // スキル等で付与するブロックやかばうは戦闘中の行動のため、
+      // 見積もり本体には入れず、防止の結論行（preventionLinesFor）
+      // として別に出す。
+      if (typeof ally.blockThreshold === 'number' && perHit <= ally.blockThreshold) {
+        perHit = 0;
+      }
       const total = perHit * attack.hits;
       const ratio = ally.hp > 0 ? total / ally.hp : 0;
       if (ratio > closestRatio || (ratio === closestRatio && closest && total > closest.total)) {
@@ -1177,6 +1186,266 @@ export function estimateFalls({ fact, mults, allies }) {
     falls.push(f);
   }
   return { attacksRead: attacks.length > 0, falls, closest };
+}
+
+// ---- 危険行動を防げる結論（2026-12-12） ----
+// ダメージ量ではなく「防げるか」が答えになる防止効果を、危険行動
+// の見積もりに結論行として出す。表示規則（ユーザー決定）: 防げる
+// 場合にだけ「防げる」と出し、防げない・該当しない場合は通常の
+// 見積もりのまま（「防げない」とは書かない）。
+// 網羅チェック（2026-12-12、全272体の能力原文と全オーブの特性・
+// 技文面を横断）で見つかった形式:
+//   - 割合ダメージ無効（ダメージブロック）: メギド10体＋オーブ5種
+//   - 回数バリア付与（攻撃をN回無効化）: メギド約30体＋オーブ約25種
+//   - 無敵付与: ロノウェ・チンロン・フェニックスC＋オーブ2種
+//   - 伝説のオーラのキャンセル: グラシャラボラス（専用霊宝）
+//   - 確率無効化（特性・オーブ特性）: 結論にできないため表示対象外
+//   - アタックバリア／スキルバリアは割合軽減で、軽減データ側で
+//     既に見積もりへ入っているためここでは扱わない
+// メギド分は能力原文から起こした表（PREVENTION_TABLE、＋形が標準。
+// 専用霊宝で値が変わるものは pctDedicated、専用霊宝が要るものは
+// dedicatedOnly）。オーブ分は文面から実行時に読む（最大強化側の
+// 値を取る。オーブ最大強化前提の既存裁定と同じ）。
+// 判定は見積もりと同じ1発分の計算（クラス補正・組み合わせ補正・
+// 軽減込み）で、対象範囲に届く攻撃すべてが防げる時だけ出す。
+// かばうは単体攻撃だけ受けられる（ランダム対象は受けられない。
+// 共通ルールの正本）。連続攻撃は1発ごとに判定する。
+// 閾値の最大HPは基礎＋霊宝固定値（コンディション補正なし。
+// 既存の withstand 表示と同じ物差し）。
+
+const PREVENTION_TABLE = [
+  // 割合ダメージ無効（ダメージブロック）
+  { id: '真07_ヒュトギンC', name: 'チェ・リ・ソーレ＋', type: 'block', pct: 30, scope: 'backRow' },
+  { id: '真18_ブニ', name: '女神の護り＋', type: 'block', pct: 20, scope: 'kabau' },
+  { id: '真62_インプ', name: 'アースボールラブ＋', type: 'block', pct: 15, pctDedicated: 50, scope: 'single' },
+  { id: '真64_プロメテウスC', name: 'ハッピー☆ステージ＋', type: 'block', pct: 20, scope: 'row' },
+  { id: '真64_プロメテウスC', name: 'ハッピー☆ステージ＋', type: 'block', pct: 25, scope: 'row', condition: '大協奏時' },
+  { id: '祖17_ボティス', name: '穢れなき守護者＋', type: 'block', pct: 30, scope: 'all' },
+  { id: '祖39_マルファス', name: 'コロッサスレイ+', type: 'block', pct: 40, scope: 'self', dedicatedOnly: true, condition: '蘇生時' },
+  { id: '祖43_サブナックB', name: 'シールドフォース＋', type: 'block', pct: 25, scope: 'single' },
+  { id: '祖61_ザガン', name: 'ムレータ＋', type: 'block', pct: 25, scope: 'kabau' },
+  { id: '祖62_ウァラクC', name: '鐘声の舞い風＋', type: 'block', pct: 35, scope: 'self' },
+  // 回数バリア・無敵の付与
+  { id: '真03_サキュバス', name: 'クセになりそう☆＋', type: 'barrier', count: 1, scope: 'self' },
+  { id: '真04_ユフィール', name: 'ひみつの診察室＋', type: 'barrier', count: 1, scope: 'single' },
+  { id: '真05_フリアエ', name: '秩序の障壁＋', type: 'barrier', count: 1, scope: 'frontRow' },
+  { id: '真14_サラB', name: '髪が火照って…！＋', type: 'barrier', count: 2, scope: 'single' },
+  { id: '真15_サタナキアB', name: 'プロテクトセル＋', type: 'barrier', count: 1, scope: 'frontRow' },
+  { id: '真30_バラキエル', name: 'ワンダーヘルメット＋', type: 'barrier', count: 1, scope: 'row' },
+  { id: '真33_ハック', name: 'かかってこんかい！＋', type: 'barrier', count: 1, scope: 'self' },
+  { id: '真36_メフィストC', name: '景気付けの一発＋', type: 'barrier', count: 2, scope: 'single' },
+  { id: '真44_タムス', name: 'フルブラストフレイム＋', type: 'barrier', count: 1, scope: 'all', condition: '連結武器時' },
+  { id: '真46_アガシオン', name: 'フォートシールド＋', type: 'barrier', count: 3, scope: 'self', condition: '蘇生時' },
+  { id: '真53_ベバル', name: 'エーリアルターン＋', type: 'barrier', count: 2, scope: 'self' },
+  { id: '真53_ベバルC', name: 'ミラクルアップ＋', type: 'barrier', count: 1, scope: 'single' },
+  { id: '真59_スコルベノトR', name: 'ポッピングシャワー＋', type: 'barrier', count: 1, scope: 'frontRow' },
+  { id: '真65_ベルフェゴール', name: 'カースオブレイジー', type: 'barrier', count: 2, scope: 'all' },
+  { id: '真72_ゲイボルグ', name: '神槍の守護＋', type: 'barrier', count: 1, scope: 'frontRow' },
+  { id: '真72_ゲイボルグ', name: '神槍の守護＋', type: 'barrier', count: 2, scope: 'self' },
+  { id: '祖11_グシオンB', name: 'グレイスノーツ＋', type: 'barrier', count: 1, scope: 'row', condition: '大協奏時' },
+  { id: '祖15_エリゴス', name: 'トンファーガード＋', type: 'barrier', count: 2, scope: 'self' },
+  { id: '祖17_ボティス', name: 'カバーリング＋', type: 'barrier', count: 2, scope: 'kabau' },
+  { id: '祖17_ボティスR', name: '想いの障壁＋', type: 'barrier', count: 2, scope: 'single' },
+  { id: '祖19_サレオスC', name: '水神の怒り＋', type: 'barrier', count: 1, scope: 'single' },
+  { id: '祖27_ロノウェ', name: 'エクトプラズム＋', type: 'invincible', scope: 'single' },
+  { id: '祖37_フェニックスC', name: '悪を断ずる覚悟', type: 'invincible', scope: 'self', condition: '蘇生時' },
+  { id: '祖38_ハルファス', name: 'ギガントアクス＋', type: 'barrier', count: 1, scope: 'self' },
+  { id: '祖39_マルファス', name: 'コロッサスレイ+', type: 'barrier', count: 1, scope: 'all' },
+  { id: '祖40_ラウムC', name: '御礼参り＋', type: 'barrier', count: 2, scope: 'self', dedicatedOnly: true },
+  { id: '祖43_サブナック', name: 'フォートレス＋', type: 'barrier', count: 2, scope: 'all' },
+  { id: '祖45_ヴィネR', name: '水盾のラクス＋', type: 'barrier', count: 1, scope: 'all' },
+  { id: '祖58_アミーC', name: '伏龍化生＋', type: 'barrier', count: 2, scope: 'row', condition: '戦旗付与時' },
+  { id: '祖67_アムドゥスキアス', name: '伏魔殿の結界+', type: 'barrier', count: 2, scope: 'single' },
+  { id: '継04_チンロン', name: '雷天昇龍轟破＋', type: 'invincible', scope: 'self' },
+  { id: '継05_バイフー', name: '虎視眈々+', type: 'barrier', count: 1, scope: 'all', condition: '戦旗付与時' },
+];
+
+const PREVENTION_SCOPE_TEXT = {
+  self: '自身への攻撃',
+  single: '味方単体への攻撃',
+  all: '味方全体への攻撃',
+  frontRow: '味方前列への攻撃',
+  backRow: '味方後列への攻撃',
+  row: '味方横一列への攻撃',
+  kabau: '単体攻撃',
+};
+
+function attackTargetsAlly(attack, ally) {
+  return attack.range === 'all' || attack.range === 'single' || attack.range === 'random'
+    || (attack.range === 'row'
+      && ((attack.frontRow && ally.row === 'front')
+        || (attack.backRow && ally.row === 'back')
+        || (!attack.frontRow && !attack.backRow)));
+}
+
+function perHitDamage(attack, ally) {
+  const base = attack.stat * attack.mult - (attack.ignoreDef ? 0 : ally.def);
+  if (base <= 0) return 1;
+  return Math.max(1, Math.floor(Math.floor(base)
+    * classFactorFor(attack.attackerClass, ally.row)
+    * attack.comboFactor
+    * damageReductionFactor(ally.reductions, attack)));
+}
+
+// 範囲に届く攻撃があるか（届かない防止は出さない）。
+function preventionRelevant(entry, holder, allies, attacks) {
+  if (entry.scope === 'kabau') return attacks.some((a) => a.range === 'single');
+  if (entry.scope === 'self') return attacks.some((a) => attackTargetsAlly(a, holder));
+  if (entry.scope === 'frontRow') {
+    return allies.some((al) => al.row === 'front'
+      && attacks.some((a) => attackTargetsAlly(a, al)));
+  }
+  if (entry.scope === 'backRow') {
+    return allies.some((al) => al.row === 'back'
+      && attacks.some((a) => attackTargetsAlly(a, al)));
+  }
+  return attacks.length > 0;
+}
+
+// ブロック判定: 範囲内の受け手全員（単体・横一列は選べる受け手の
+// どれか）について、届く攻撃の1発すべてが閾値以下か。
+function blockPreventable(entry, holder, allies, attacks, pct) {
+  const okFor = (ally) => attacks
+    .filter((a) => attackTargetsAlly(a, ally))
+    .every((a) => perHitDamage(a, ally) <= Math.floor((ally.maxHp * pct) / 100));
+  if (entry.scope === 'kabau') {
+    const singles = attacks.filter((a) => a.range === 'single');
+    return singles.length > 0 && singles.every(
+      (a) => perHitDamage(a, holder) <= Math.floor((holder.maxHp * pct) / 100));
+  }
+  if (entry.scope === 'self') return okFor(holder);
+  if (entry.scope === 'single') return allies.some(okFor);
+  if (entry.scope === 'all') return allies.every(okFor);
+  if (entry.scope === 'frontRow') {
+    const row = allies.filter((al) => al.row === 'front');
+    return row.length > 0 && row.every(okFor);
+  }
+  if (entry.scope === 'backRow') {
+    const row = allies.filter((al) => al.row === 'back');
+    return row.length > 0 && row.every(okFor);
+  }
+  if (entry.scope === 'row') {
+    return ['front', 'back'].some((r) => {
+      const row = allies.filter((al) => al.row === r);
+      return row.length > 0 && row.every(okFor);
+    });
+  }
+  return false;
+}
+
+// オーブ技文面から防止効果を読む。確率で付くもの（特性の確率無効化・
+// バリバリアン）は結論にできないため読まない。
+export function orbPreventionOf(orb) {
+  if (!orb || typeof orb.skill !== 'string') return null;
+  const txt = orb.skill;
+  let m = txt.match(/最大HPの\d+%\((\d+)%\)以下のダメージを無効化/);
+  if (m) {
+    const scope = /味方全体/.test(txt) ? 'all'
+      : /味方横一列/.test(txt) ? 'row'
+        : /味方単体/.test(txt) ? 'single' : 'self';
+    return { type: 'block', pct: parseInt(m[1], 10), scope };
+  }
+  m = txt.match(/攻撃を(\d+)回無効化/);
+  if (m) {
+    const scope = /味方全体/.test(txt) ? 'all'
+      : /味方後列/.test(txt) ? 'backRow'
+        : /味方前列/.test(txt) ? 'frontRow'
+          : /味方横一列/.test(txt) ? 'row'
+            : /味方単体/.test(txt) ? 'single' : 'self';
+    return { type: 'barrier', count: parseInt(m[1], 10), scope };
+  }
+  if (/無敵状態/.test(txt)) {
+    const scope = /味方全体/.test(txt) ? 'all' : 'single';
+    return { type: 'invincible', scope };
+  }
+  return null;
+}
+
+// 防止の結論行。allies は estimateFalls と同じ受け手に maxHp と
+// 条件材料を足した形:
+// { id, name, hp, maxHp, def, row, reductions,
+//   level, reishouCount, specialOwned,
+//   orb: { name, races, skill } | null }
+// 戻り値は文の配列（防げるものだけ）。
+export function preventionLinesFor({ fact, mults, allies }) {
+  const attacks = parseEnemyAttackList(fact, mults);
+  if (attacks.length === 0 || !allies || allies.length === 0) return [];
+  const lines = [];
+  const seen = new Set();
+  const push = (key, text) => {
+    if (seen.has(key)) return;
+    seen.add(key);
+    lines.push(text);
+  };
+  for (const holder of allies) {
+    // アスモデウスR: 第2特性が成立している時だけ。見積もり本体でも
+    // 閾値以下は0にしている（blockThreshold）ため、結論と矛盾しない。
+    if (holder.id === '祖32_アスモデウスR'
+      && reishou4Active(holder.id, holder.level, holder.reishouCount)) {
+      const entry = { scope: 'self' };
+      if (preventionRelevant(entry, holder, allies, attacks)
+        && blockPreventable(entry, holder, allies, attacks, 20)) {
+        push('asmodeus', `${holder.name}は第2特性で自身への攻撃を防げる（最大HPの20%以下）`);
+      }
+    }
+    // グラシャラボラス: 専用霊宝所持＋種族が精霊・物体のオーブ装備時
+    // だけ伝説のオーラが付く。届く攻撃の最大の1発に要る個数が
+    // 上限20以内の時だけ、必要数つきで出す。
+    if (holder.id === '祖25_グラシャラボラス' && holder.specialOwned
+      && holder.orb && (holder.orb.races || []).some((r) => r === '精霊' || r === '物体')) {
+      const relevant = attacks.filter((a) => attackTargetsAlly(a, holder));
+      if (relevant.length > 0) {
+        const maxPerHit = Math.max(...relevant.map((a) => perHitDamage(a, holder)));
+        const needed = densetsuNeeded(holder.maxHp, maxPerHit);
+        if (needed !== null && needed <= DENSETSU_MAX) {
+          push('grashalabolas',
+            `${holder.name}は伝説のオーラ${needed}個で自身への攻撃を防げる`);
+        }
+      }
+    }
+    for (const entry of PREVENTION_TABLE) {
+      if (entry.id !== holder.id) continue;
+      if (entry.dedicatedOnly && !holder.specialOwned) continue;
+      if (!preventionRelevant(entry, holder, allies, attacks)) continue;
+      const cond = entry.condition ? `（${entry.condition}）` : '';
+      const scopeText = PREVENTION_SCOPE_TEXT[entry.scope];
+      if (entry.type === 'block') {
+        const pct = entry.pctDedicated && holder.specialOwned
+          ? entry.pctDedicated : entry.pct;
+        if (!blockPreventable(entry, holder, allies, attacks, pct)) continue;
+        push(`${holder.id}:${entry.name}:block:${entry.scope}`,
+          `${holder.name}の『${entry.name}』で${scopeText}を防げる（最大HPの${pct}%以下）${cond}`);
+      } else if (entry.type === 'barrier') {
+        push(`${holder.id}:${entry.name}:barrier:${entry.scope}`,
+          `${holder.name}の『${entry.name}』で${scopeText}を${entry.count}回防げる${cond}`);
+      } else if (entry.type === 'invincible') {
+        push(`${holder.id}:${entry.name}:invincible:${entry.scope}`,
+          `${holder.name}の『${entry.name}』で${scopeText}を防げる（無敵）${cond}`);
+      }
+    }
+    // 装備オーブの技による防止。
+    const orbPrev = orbPreventionOf(holder.orb);
+    if (orbPrev && preventionRelevant(orbPrev, holder, allies, attacks)) {
+      const scopeText = PREVENTION_SCOPE_TEXT[orbPrev.scope];
+      const head = `${holder.name}のオーブ『${holder.orb.name}』で${scopeText}`;
+      if (orbPrev.type === 'block') {
+        if (blockPreventable(orbPrev, holder, allies, attacks, orbPrev.pct)) {
+          push(`orb:${holder.id}`, `${head}を防げる（最大HPの${orbPrev.pct}%以下）`);
+        }
+      } else if (orbPrev.type === 'barrier') {
+        push(`orb:${holder.id}`, `${head}を${orbPrev.count}回防げる`);
+      } else if (orbPrev.type === 'invincible') {
+        push(`orb:${holder.id}`, `${head}を防げる（無敵）`);
+      }
+    }
+    // シーシェルドの特性: チェイン発動時にチェイン先へ回数バリア。
+    if (holder.orb && typeof holder.orb.trait === 'string'
+      && /チェイン先の味方単体への攻撃を1回無効化/.test(holder.orb.trait)) {
+      push(`orb-trait:${holder.id}`,
+        `${holder.name}のオーブ『${holder.orb.name}』で味方単体への攻撃を1回防げる（チェイン発動時）`);
+    }
+  }
+  return lines;
 }
 
 // ---- 攻撃の見積もり（A5 改訂、2026-11-26） ----

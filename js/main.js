@@ -89,7 +89,7 @@ import {
   enemyAttackEstimates, asmodeusThreshold,
   densetsuThreshold, densetsuNeeded, DENSETSU_MAX,
   reishou4TraitName, reishou4Active,
-  estimateFalls, conditionAdjustedStats, meDamageReductions,
+  estimateFalls, preventionLinesFor, conditionAdjustedStats, meDamageReductions,
   parseEnemyAttackList, pickAbilityForms, tokkoFactorFromSentence,
   inflictableStates, estimateOutgoing,
 } from './mechanics.js';
@@ -1121,7 +1121,7 @@ async function boot() {
   // （先手・同速）を出さない（味方は Lv23 で先手は基本取れず、
   // Lv70 前提の対比は意味を持たない）。味方自身のステータス表示は
   // 編成仕様として従来どおり残す。
-  function confirmationVm(formation, derived, fastestEnemy = null, restricted = false) {
+  function confirmationVm(formation, derived, partyEnemies = null, restricted = false, timelineRows = null) {
     const members = membersWithEquipment(formationMembers(formation, byId));
     // リーダーの ME の要約（M8）。全272体分が収録済みで、実データで出す。
     const leader = members.find((m) => m.isLeader);
@@ -1166,14 +1166,16 @@ async function boot() {
           buffText: m.megidoId && derived ? styleBuffText(derived.buffs, STYLE_CODE[m.style]) : null,
         };
     });
-    // 素早さの敵比較（最終チェック、2026-11-19）: そのマスの敵最速と
-    // 比べて、先手を取れる味方と同速の味方を出す。敵の素早さが
-    // 引けないマス、味方の数値が無い編成では出さない。
+    // 素早さの敵比較（2026-12-12 統一）: ステージに出るのは選択した
+    // 敵＋取り巻き。その中の最速（マスルール倍率適用後）と比べて、
+    // 先手を取れる味方と同速の味方を出す。結論とタイムラインの帯は
+    // 同じ構成を材料にする。敵の素早さが引けないマス、味方の数値が
+    // 無い編成では出さない。
     let spdSummary = null;
-    if (fastestEnemy && !restricted) {
+    if (partyEnemies && partyEnemies.length > 0 && !restricted) {
       const cmp = compareSpeeds({
         allies: members.map((m, i) => ({ name: m.name, spd: spdValues[i] })),
-        enemies: [fastestEnemy],
+        enemies: partyEnemies,
       });
       if (cmp) {
         spdSummary = {
@@ -1188,6 +1190,7 @@ async function boot() {
       formationName: formation.name || '（名前なし）',
       slots: slotVms,
       spdSummary,
+      timeline: restricted ? null : timelineRows,
       meName,
       meSummary,
       meMissing,
@@ -1455,6 +1458,35 @@ async function boot() {
     }
     if (base === null || !rules) return base;
     return applyMult(base, squareStatMultipliers(rules).spd);
+  }
+
+  // 選択した敵＋取り巻きの構成員（2026-12-12）: ステージに出るのは
+  // この構成であり、素早さの結論とタイムラインの帯はどちらもこれを
+  // 材料にする。選択していない敵種は混ぜない。構成員データが無い
+  // 敵は種のステータス1件に落とす。素早さはマスルール倍率適用後。
+  function selectedPartyEnemies(name, fe = floorEnemies, rules = null) {
+    if (!name || !fe || !fe.enemies) return [];
+    const fact = fe.enemies[name];
+    if (!fact) return [];
+    const mult = squareStatMultipliers(rules).spd;
+    const party = (fact.party || []).filter(Boolean);
+    if (party.length > 0) {
+      return party.map((p) => ({
+        name: p.name,
+        spd: typeof p.spd === 'number' ? applyMult(p.spd, mult) : null,
+        baseSpd: typeof p.spd === 'number' ? p.spd : null,
+        mult,
+      }));
+    }
+    if (fact.stats && typeof fact.stats.spd === 'number') {
+      return [{
+        name,
+        spd: applyMult(fact.stats.spd, mult),
+        baseSpd: fact.stats.spd,
+        mult,
+      }];
+    }
+    return [];
   }
 
   // 脅威単位の素早さ: 発生源が取り巻きの脅威では、種のリーダー個体
@@ -3122,11 +3154,12 @@ async function boot() {
     };
   }
 
-  // タイムライン（SW91）: 選んだ編成の味方とそのマスの敵を実効
-  // 速度順に並べた表示だけの材料。並びの計算は chain.js の
+  // タイムライン（SW91、2026-12-12 範囲統一）: 選んだ編成の味方と
+  // 選択した敵＋取り巻きを実効速度順に並べた表示だけの材料。
+  // 選択していない敵種は混ぜない。並びの計算は chain.js の
   // buildTimeline（エディタのチェインと同じ物差し）に寄せる。
   // チェインの組み立てはエディタ側の担当で、ここでは組まない。
-  function sheetTimelineVm(def, formation, derived) {
+  function sheetTimelineVm(def, formation, derived, activeSpecies) {
     if (!formation) return null;
     const pseudoSlots = formation.slots.map((s) => ({
       megidoId: s.megidoId || null, orbId: s.orbId || null,
@@ -3143,29 +3176,7 @@ async function boot() {
         spd: spdR ? spdR.value : null,
       });
     });
-    const mult = squareStatMultipliers(def.rules);
-    const enemies = [];
-    for (const name of def.enemies || []) {
-      const fact = floorEnemies && floorEnemies.enemies
-        ? floorEnemies.enemies[name] : null;
-      if (!fact) continue;
-      const party = (fact.party || []).filter(Boolean);
-      if (party.length > 0) {
-        for (const p of party) {
-          enemies.push({
-            name: p.name,
-            spd: typeof p.spd === 'number' ? applyMult(p.spd, mult.spd) : null,
-            baseSpd: typeof p.spd === 'number' ? p.spd : null,
-            mult: mult.spd,
-          });
-        }
-      } else if (fact.stats && typeof fact.stats.spd === 'number') {
-        enemies.push({
-          name, spd: applyMult(fact.stats.spd, mult.spd),
-          baseSpd: fact.stats.spd, mult: mult.spd,
-        });
-      }
-    }
+    const enemies = selectedPartyEnemies(activeSpecies, floorEnemies, def.rules);
     const rows = buildTimeline({ allies, enemies });
     return rows.length > 0 ? rows : null;
   }
@@ -3562,16 +3573,11 @@ async function boot() {
     // 同じ原則）。単一種のマスでは従来と同一になる。
     const activeSpecies = isBattle ? sheetActiveSpecies(def) : null;
 
-    // 敵最速（開始前確認の素早さ比較用、2026-11-19）: 選択中の
-    // 敵グループの値（マスルール適用後）を引く。素早さの節も
-    // グループに追随させる（問題16）: 確認の結論は「これから戦う
-    // 相手」へのもので、敵情報・攻略のポイントが既に選択種だけを
-    // 出していることと揃える。数値が引けない敵では出さない。
-    let fastestEnemy = null;
-    if (isBattle && activeSpecies) {
-      const spd = enemySpdOf(activeSpecies, floorEnemies, def.rules);
-      if (typeof spd === 'number') fastestEnemy = { name: activeSpecies, spd };
-    }
+    // 素早さの比較材料（2026-12-12 統一）: ステージに出るのは
+    // 選択した敵＋取り巻き。結論（その中の最速との比較）と
+    // タイムラインの帯は、どちらもこの構成を材料にする。
+    const partyEnemies = isBattle && activeSpecies
+      ? selectedPartyEnemies(activeSpecies, floorEnemies, def.rules) : [];
 
     // 受けダメージの見積もり（積4、2026-11-20）: 編成が選ばれた
     // 戦闘マスでは、候補の敵ごとに見積もって開始前確認の編成の
@@ -3579,8 +3585,13 @@ async function boot() {
     // 数値になるため見積もり自体を出さず、素早さの敵比較の結論も
     // 出さない（制限下の扱いは floor31-restriction-prep.md が正本）。
     const squareRestricted = isRestrictedDef(def);
+    // タイムラインの帯は開始前の確認の中（ME要約の直後、見積もりの
+    // 前）に結論と1節で置く（2026-12-12）。制限マスでは出さない
+    // （SW79 の決着どおり）。
+    const timelineRows = isBattle && formation && !squareRestricted
+      ? sheetTimelineVm(def, formation, derived, activeSpecies) : null;
     const confirmation = isBattle && formation
-      ? confirmationVm(formation, derived, fastestEnemy, squareRestricted) : null;
+      ? confirmationVm(formation, derived, partyEnemies, squareRestricted, timelineRows) : null;
     if (confirmation && !squareRestricted) {
       const slotsLike = formation.slots.map((s) => ({
         megidoId: s.megidoId || null, orbId: s.orbId || null,
@@ -3647,21 +3658,12 @@ async function boot() {
           },
         };
       }
-      // 見積もりの前提（全体構成 問題14、2026-11-27）: 危険行動・
-      // 攻撃の両節を通した前提を、節ごとの頭ではなく末尾に1回だけ
-      // 置く。VM には両節の有無に応じた統合文を1つだけ持たせる。
-      if (confirmation.damageEstimate || confirmation.outgoingEstimate) {
-        confirmation.estimatePremise = sheetEstimatePremise(
-          Boolean(confirmation.damageEstimate),
-          Boolean(confirmation.outgoingEstimate));
-      }
+      // 前提注記は置かない（2026-12-12 ユーザー決定で完全削除。
+      // 代替の補足文も足さない）。
     }
 
-    // タイムラインとシミュレーターのチップ（SW91）。どちらも
-    // 選んだ編成があって初めて意味を持つ。制限マスでは、Lv70
-    // 前提の速度の並びもシミュレーターも出さない（SW79 の決着）。
-    const timeline = isBattle && formation && !squareRestricted
-      ? sheetTimelineVm(def, formation, derived) : null;
+    // シミュレーターのチップ（SW91）。選んだ編成があって初めて
+    // 意味を持つ。制限マスでは出さない（SW79 の決着）。
     const sims = isBattle ? sheetSimsVm(def, formation, squareRestricted) : [];
 
     return {
@@ -3684,7 +3686,6 @@ async function boot() {
       // 未到達階の閲覧専用（M2）でだけ出していた。
       enemyDetails: isBattle ? enemyDetailsVm(def) : null,
       counter: isBattle ? counterVm(def, derived) : null,
-      timeline,
       sims,
       m11: !ctx.postResult ? m11Vm(entries, formation, derived) : null,
       confirmation,
@@ -7361,8 +7362,7 @@ async function boot() {
   // ものだけ: 特性とオーブは生成データ（damage-reduction）の
   // 無条件の分、ME は実効ME（サブMEの上書き込み）の枠効果から
   // 無条件の軽減を読む。戦闘中に出る強化・弱体は含めない。
-  const DAMAGE_ESTIMATE_PREMISE = '前提: 乱数は平均で固定／戦闘中の強化・弱体は含まない／かばうなしで素で受けた場合の見込み／通常攻撃は含まない';
-
+  // 前提注記は画面に出さない（2026-12-12 ユーザー決定で完全削除）。
   function damageEstimateFor(fact, mult, slotsLike, derived) {
     if (!fact || !counterData) return null;
     const filled = [];
@@ -7393,17 +7393,37 @@ async function boot() {
         reductions.push(...meDamageReductions(effMe,
           { style: b.style, className: b.class, gender: b.gender }, s.index));
       }
+      const orb = s.orbId && orbsById ? orbsById.get(s.orbId) : null;
       allies.push({
         id: s.megidoId,
         name: b.name,
         hp: adj.hp,
+        maxHp: stats.hp,
         def: adj.def,
         row: b.class === 'スナイパー' ? 'back' : 'front',
         reductions,
+        // 防止の結論（preventionLinesFor）の成立条件の材料。
+        level: levelOf(s.megidoId),
+        reishouCount: equipmentOf(s.megidoId).length,
+        specialOwned: specialOwnedOf(s.megidoId),
+        orb: orb ? {
+          name: orb.name, races: orb.races || [],
+          skill: orb.skill || null, trait: orb.trait || null,
+        } : null,
+        // 常時成立するダメージブロック（アスモデウスRの第2特性）は
+        // 見積もり本体でも閾値以下を0にする。
+        blockThreshold: reishou4Active(
+          s.megidoId, levelOf(s.megidoId), equipmentOf(s.megidoId).length)
+          && s.megidoId === '祖32_アスモデウスR'
+          ? asmodeusThreshold(stats.hp) : null,
       });
     }
     if (allies.length === 0) return null;
-    return estimateFalls({ fact, mults: mult, allies });
+    const est = estimateFalls({ fact, mults: mult, allies });
+    // 防げる場合にだけ出す結論行（2026-12-12）。防げない場合は
+    // 通常の見積もりのまま。
+    est.prevention = preventionLinesFor({ fact, mults: mult, allies });
+    return est;
   }
 
   // 攻撃の見積もり（A5 改訂、2026-11-26）: そのマスに置いた編成の
@@ -7421,36 +7441,8 @@ async function boot() {
   // 所持を条件に含める（軽減側の needsReishou と同じ扱い）。
   // 能力原文は loadAbility の遅延読みのため、シートを開いた時に
   // 編成の分だけ先読みしてキャッシュする（abilityCache）。
-  // 前提の開示は、受けダメージ側（DAMAGE_ESTIMATE_PREMISE）の密度に
-  // 揃えて短くする（2026-11-26 ペルソナ検品: 5行は長い）。中身は
-  // 落とさない: 乱数の固定／攻撃力の範囲／入れる補正（クラス・特効）／
-  // 含まないもの（割合補正・戦闘中の強化弱体）／数えないもの（通常
-  // 攻撃・専用霊宝装備時の形・オーブの攻撃・装備数が条件を満たさ
-  // ない特効＝満たす時だけ入れる、の裏返し）。
-  // 敵シートでは、危険行動・攻撃の両節の前提を統合して末尾に1回
-  // だけ置く（全体構成 問題14、2026-11-27）。共通要素（乱数は平均
-  // で固定／戦闘中の強化・弱体は含まない）は1回にまとめ、節のある
-  // 分だけを足す。要素の対応は次のとおり（欠落なし）:
-  //   受け側（DAMAGE_ESTIMATE_PREMISE）: 乱数の固定→共通部／戦闘中
-  //   の強化・弱体は含まず→共通部／かばうなしで素で受けた見込み→
-  //   危険行動の文／通常攻撃は材料が無いため数えない→危険行動の文。
-  //   攻撃側（旧 OUTGOING_ESTIMATE_PREMISE）: 乱数の固定→共通部／
-  //   攻撃力は基礎と霊宝の固定値まで・クラス補正と編成時点で決まる
-  //   特効は入れる・割合補正は含まない→攻撃の文／戦闘中の強化・
-  //   弱体は含まない→共通部／数えないもの（通常攻撃・専用霊宝装備
-  //   時の形・オーブの攻撃・装備数が条件を満たさない特効）→攻撃側
-  //   で数えないもの、の文。
-  function sheetEstimatePremise(hasDamage, hasOutgoing) {
-    const parts = ['前提: 乱数は平均で固定し、戦闘中の強化・弱体は含みません'];
-    if (hasDamage) {
-      parts.push('危険行動の見積もり: かばうなしで素で受けた場合の見込み／通常攻撃は含まない');
-    }
-    if (hasOutgoing) {
-      parts.push('攻撃の見積もり: 攻撃力は基礎と霊宝の固定値まで／クラス補正と編成時点で決まる特効を含む／特性やオーブの割合補正は含まない');
-      parts.push('攻撃側で数えないもの: 通常攻撃、専用霊宝装備時の形、オーブの攻撃、装備数が条件を満たさない特効');
-    }
-    return `${parts.join('。')}。`;
-  }
+  // 前提注記は画面に出さない（2026-12-12 ユーザー決定で完全削除。
+  // 旧 sheetEstimatePremise の統合文180字とエディタ側前提文55字）。
 
   const abilityCache = new Map(); // megidoId → 能力データ（読めなければ null）
   const abilityPending = new Set();
@@ -7605,7 +7597,7 @@ async function boot() {
       ? { megidoId: s.megidoId || null, orbId: s.orbId || null } : { megidoId: null, orbId: null }));
     const est = damageEstimateFor(stage.fact, stage.mult, slotsLike, derive());
     if (!est) return null;
-    return { premise: DAMAGE_ESTIMATE_PREMISE, enemyName: stage.fact.name, ...est };
+    return { enemyName: stage.fact.name, ...est };
   }
 
   // 編成に協奏・重奏の始動役がいるか（ピッカーの「音符発生」注記の

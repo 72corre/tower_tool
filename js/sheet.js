@@ -9,7 +9,6 @@
 // ビューモデル（vm）として渡す。コールバックは cb 経由で main.js に戻る。
 
 import { bindSearchInput, styleChip, faceIconImg, faceWithStyle, faceWithStyleClassBadge, styleIconImg, classIconImg, styleClassIconImg } from './views.js';
-import { enemyFastestText } from './speed.js';
 import { attachCandidateSwipe, isSwipeSuppressed } from './swipe.js';
 import { hbombSectionNode, kyoenSectionNode, flagSectionNode } from './builder.js';
 
@@ -117,6 +116,38 @@ function damageEstimateHitText(hit) {
   return `${hit.attackerName}の${hit.kindLabel}${name}で約${hit.total}点${hits}${cond}`;
 }
 
+// 見積もり共通文法（2026-12-12）: 両節とも「結論1行→材料行」、
+// 材料行にはHPとの比（数字）と割合帯を付ける。帯の意味は両節で
+// 同じ「1行動でHPのどれだけが減るか」（ダメージ÷HP、上限100%）。
+// 落ちる見込みは黄（--danger-warn）＋文字、倒せる見込みと防げる
+// 結論は良い=赤（--good）＋文字。色だけに依存しない。
+function hpRatioText(total, hp) {
+  if (typeof hp !== 'number' || hp <= 0 || typeof total !== 'number') return '';
+  const ratio = total / hp;
+  if (ratio >= 1) return 'HP以上';
+  const wari = Math.round(ratio * 10);
+  if (wari <= 0) return 'HPの1割未満';
+  return `HPの約${Math.min(wari, 9)}割`;
+}
+
+function ratioBarNode(total, hp, tone) {
+  if (typeof hp !== 'number' || hp <= 0 || typeof total !== 'number') return null;
+  const bar = el('div', 'est-bar');
+  const fill = el('div', `est-bar-fill${tone ? ` est-bar-${tone}` : ''}`);
+  fill.style.width = `${Math.min(100, Math.max(0, (total / hp) * 100))}%`;
+  bar.append(fill);
+  return bar;
+}
+
+// 材料行＋割合帯を1つの塊にする。
+function estimateMaterialWithBar(node, total, hp, tone) {
+  const wrap = el('div', 'est-material-wrap');
+  wrap.append(node);
+  const bar = ratioBarNode(total, hp, tone);
+  if (bar) wrap.append(bar);
+  return wrap;
+}
+
 // 攻撃の見積もり（A5 改訂、2026-11-26）の、攻撃1件の行。
 // 受けダメージ側の行（damageEstimateHitText）と同じ形に揃える。
 // 技名は持ち主つきで書く（全体構成 問題14 追記、2026-11-27）:
@@ -127,9 +158,12 @@ function outgoingEstimateLineText(line, targetHp, ownerName) {
   // レベル段階のある能力は、段違いの行を区別できるよう Lv を出す。
   const lv = typeof line.lvStage === 'number' ? `（Lv${line.lvStage}）` : '';
   const cond = line.conditionNote ? `（${line.conditionNote}）` : '';
-  const kill = typeof targetHp === 'number' && line.total >= targetHp ? '。倒せる見込み' : '';
+  // HPとの比を併記する（2026-12-12 共通文法）。倒せるかどうかは
+  // 結論行と帯の色が担うため、行末の「倒せる見込み」は置かない。
+  const ratio = hpRatioText(line.total, targetHp);
+  const ratioText = ratio ? `（敵${ratio}）` : '';
   const owner = ownerName ? `${ownerName}の` : '';
-  return `${owner}${line.kindLabel}${name}で約${line.total}点${hits}${lv}${cond}${kill}`;
+  return `${owner}${line.kindLabel}${name}で約${line.total}点${hits}${lv}${cond}${ratioText}`;
 }
 
 // 見積もりの見た目（全体構成 問題14の残り・見た目分、2026-11-27）:
@@ -189,8 +223,9 @@ function outgoingEstimateRowNode(line, targetHp, ownerName) {
 function damageEstimateSafeLines(est) {
   if (!est || !est.closest) return [];
   const c = est.closest;
+  const ratio = hpRatioText(c.total, c.allyHp);
   return [
-    `一番危ない攻撃: ${damageEstimateHitText(c)}`,
+    `一番危ない攻撃: ${damageEstimateHitText(c)}${ratio ? `（${ratio}）` : ''}`,
     // 受け手は「一番脆い」（落ちるのに一番近い）味方であることを
     // 明示する（全体構成 問題14 追記、2026-11-27）。
     `一番脆い${c.allyName}が受けてもHPが${c.allyHp - c.total}点残る`,
@@ -421,10 +456,11 @@ function pointBodyNode(p) {
   return body;
 }
 
-// タイムライン（SW91）: 編成の味方とそのマスの敵を実効速度順に
-// 並べた帯。表示だけ（チェインの組み立てはエディタ側）。
-function sheetTimelineNode(rows) {
-  const sec = section('タイムライン');
+// タイムラインの帯（SW91、2026-12-12 統合）: 編成の味方と選択した
+// 敵＋取り巻きを実効速度順に並べたチップ帯。開始前の確認の中で、
+// 結論行の下に材料として置く。表示だけ（チェインの組み立ては
+// エディタ側）。
+function sheetTimelineStripNode(rows) {
   const strip = el('div', 'sheet-timeline');
   for (const r of rows) {
     const chip = el('div', `tl-chip ${r.kind === 'enemy' ? 'tl-enemy' : 'tl-ally'}`);
@@ -433,8 +469,7 @@ function sheetTimelineNode(rows) {
       typeof r.spd === 'number' ? `素早さ${r.spd}` : '素早さ不明'));
     strip.append(chip);
   }
-  sec.append(strip);
-  return sec;
+  return strip;
 }
 
 // シミュレーターのチップ（SW91、SW95で本体化）: 対応するものだけ
@@ -1012,23 +1047,24 @@ export function buildSquareSheet(vm, cb) {
     } else if (vm.confirmation.meMissing) {
       sec.append(el('p', 'sheet-note', 'マスエフェクト: 未収録'));
     }
-    // 素早さの敵比較（最終チェック、2026-11-19）: そのマスの敵最速と
-    // 比べて、先手を取れる味方と同速の味方を出す。詳しい付け替えの
-    // 判断は編成エディタ側（オーブ選択）で行う前提の、最小限の要約。
-    // 結論を先に置く（全体構成 問題14、2026-11-27）: 先手を取れる
-    // 味方が主役で、敵最速の数値は材料として後ろに添える。
-    // 見た目（問題14の残り・見た目分）: 節見出しは帯、結論行は
-    // 見出し段で太く大きく、敵最速の数値は材料として一段落とす。
-    if (vm.confirmation.spdSummary) {
+    // タイムライン（2026-12-12 統合）: 素早さの結論と速度順の帯を
+    // 1節にする。材料はどちらも選択した敵＋取り巻き（ステージに
+    // 出る構成）。順序は見出し→結論行→同速行→帯。敵最速の材料行は
+    // 帯と重複するため置かない（最速の敵名は結論行に添える）。
+    if (vm.confirmation.spdSummary || vm.confirmation.timeline) {
+      sec.append(el('h4', 'est-heading', 'タイムライン'));
       const s = vm.confirmation.spdSummary;
-      sec.append(el('h4', 'est-heading', '素早さ'));
-      sec.append(el('p', 'confirm-spd-line est-conclusion', s.aheadNames.length > 0
-        ? `先手: ${s.aheadNames.join('・')}（${s.aheadNames.length}体）`
-        : '先手を取れる味方はいない'));
-      if (s.tiedNames.length > 0) {
-        sec.append(el('p', 'confirm-spd-line', `同速: ${s.tiedNames.join('・')}`));
+      if (s) {
+        sec.append(el('p', 'confirm-spd-line est-conclusion', s.aheadNames.length > 0
+          ? `${s.fastestName}より先に動ける味方: ${s.aheadNames.join('・')}（${s.aheadNames.length}体）`
+          : `${s.fastestName}より先に動ける味方はいない`));
+        if (s.tiedNames.length > 0) {
+          sec.append(el('p', 'confirm-spd-line', `同速: ${s.tiedNames.join('・')}`));
+        }
       }
-      sec.append(el('p', 'confirm-spd-line est-material', enemyFastestText(s)));
+      if (vm.confirmation.timeline) {
+        sec.append(sheetTimelineStripNode(vm.confirmation.timeline));
+      }
     }
     // 受けダメージの見積もり（積4、2026-11-20）: 選んだ編成の
     // 下に、候補の敵ごとに、素で受けて落ちる味方だけを出す。
@@ -1047,16 +1083,33 @@ export function buildSquareSheet(vm, cb) {
           sec.append(el('p', 'sheet-note', '敵の攻撃が文面から読めなかったため、この見積もりは出せない'));
         } else if (block.falls.length === 0) {
           sec.append(el('p', 'confirm-spd-line est-conclusion', '一撃で落ちる味方はいない（見込み）'));
-          for (const line of damageEstimateSafeLines(block)) {
-            sec.append(estimateMaterialNode(line));
-          }
+          const safeLines = damageEstimateSafeLines(block);
+          safeLines.forEach((line, i) => {
+            // 一番危ない攻撃の行に割合帯を付ける（共通文法）。
+            if (i === 0 && block.closest) {
+              sec.append(estimateMaterialWithBar(
+                estimateMaterialNode(line), block.closest.total, block.closest.allyHp, null));
+            } else {
+              sec.append(estimateMaterialNode(line));
+            }
+          });
         } else {
           for (const fall of block.falls) {
-            sec.append(el('p', 'confirm-spd-line est-conclusion', `${fall.allyName}が落ちる見込み（HP${fall.hp}）`));
+            // 落ちる見込みは黄＋文字（危険の色規則）。
+            sec.append(el('p', 'confirm-spd-line est-conclusion est-danger',
+              `${fall.allyName}が落ちる見込み（HP${fall.hp}）`));
             for (const hit of fall.hits) {
-              sec.append(estimateMaterialNode(damageEstimateHitText(hit)));
+              const ratio = hpRatioText(hit.total, fall.hp);
+              sec.append(estimateMaterialWithBar(
+                estimateMaterialNode(
+                  `${damageEstimateHitText(hit)}${ratio ? `（${ratio}）` : ''}`),
+                hit.total, fall.hp, 'danger'));
             }
           }
+        }
+        // 防げる場合にだけ出す結論（2026-12-12）。良い=赤＋文字。
+        for (const line of block.prevention || []) {
+          sec.append(el('p', 'confirm-spd-line est-prevention', line));
         }
       }
     }
@@ -1085,24 +1138,44 @@ export function buildSquareSheet(vm, cb) {
         } else if (!sel.attacksRead) {
           sec.append(el('p', 'sheet-note', '計算できる攻撃が文面から読めなかったため、この味方の見積もりは出せない'));
         } else {
+          // 結論（2026-12-12 共通文法）: 選んだ味方の最大の攻撃で
+          // 敵HPの約○割、倒せる場合は倒せる見込み（良い=赤＋文字）。
+          // 主語に味方名を入れて、危険側（編成全体）との違いを示す。
+          let best = null;
+          for (const section of sel.sections) {
+            for (const t of section.targets) {
+              for (const line of t.lines) {
+                if (typeof t.hp !== 'number' || t.hp <= 0) continue;
+                const ratio = line.total / t.hp;
+                if (!best || ratio > best.ratio) {
+                  best = { ratio, total: line.total, hp: t.hp, enemyName: t.enemyName };
+                }
+              }
+            }
+          }
+          if (best) {
+            if (best.ratio >= 1) {
+              sec.append(el('p', 'confirm-spd-line est-conclusion est-good',
+                `${sel.name}の最大の攻撃で${best.enemyName}を倒せる見込み`));
+            } else {
+              sec.append(el('p', 'confirm-spd-line est-conclusion',
+                `${sel.name}の最大の攻撃で${best.enemyName}の${hpRatioText(best.total, best.hp)}`));
+            }
+          }
           for (const section of sel.sections) {
             for (const t of section.targets) {
               sec.append(el('p', 'est-target', t.enemyName));
               for (const line of t.lines) {
-                sec.append(outgoingEstimateRowNode(line, t.hp, sel.name));
+                const tone = typeof t.hp === 'number' && line.total >= t.hp ? 'good' : null;
+                sec.append(estimateMaterialWithBar(
+                  outgoingEstimateRowNode(line, t.hp, sel.name), line.total, t.hp, tone));
               }
             }
           }
         }
       }
     }
-    // 見積もりの前提（全体構成 問題14、2026-11-27）: 危険行動・
-    // 攻撃の両節を通した前提を、末尾に1回だけ置く（統合文は
-    // main.js の sheetEstimatePremise が両節の有無に応じて組む）。
-    // 見た目は注記の格（ラベル段）に落とす（問題14の残り・見た目分）。
-    if (vm.confirmation.estimatePremise) {
-      sec.append(el('p', 'sheet-note est-premise', vm.confirmation.estimatePremise));
-    }
+    // 前提注記は置かない（2026-12-12 ユーザー決定で完全削除）。
     const actions = el('div', 'confirm-actions');
     const reselect = el('button', 'btn-reselect', '選び直す');
     reselect.addEventListener('click', cb.onReselect);
@@ -1116,11 +1189,6 @@ export function buildSquareSheet(vm, cb) {
     actions.append(editBtn);
     sec.append(actions);
     content.append(sec);
-  }
-
-  // タイムライン（SW91）: 選んだ編成の下に常時表示。
-  if (vm.timeline) {
-    content.append(sheetTimelineNode(vm.timeline));
   }
 
   // シミュレーターのチップ（SW91）: 対応するものだけ。

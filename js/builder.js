@@ -43,10 +43,39 @@ function damageEstimateHitText(hit) {
 function damageEstimateSafeLines(est) {
   if (!est || !est.closest) return [];
   const c = est.closest;
+  const ratio = hpRatioText(c.total, c.allyHp);
   return [
-    `一番危ない攻撃: ${damageEstimateHitText(c)}`,
+    `一番危ない攻撃: ${damageEstimateHitText(c)}${ratio ? `（${ratio}）` : ''}`,
     `一番脆い${c.allyName}が受けてもHPが${c.allyHp - c.total}点残る`,
   ];
+}
+
+// 見積もり共通文法（2026-12-12、sheet.js と同じ部品）: 材料行に
+// HPとの比（数字）と割合帯（ダメージ÷HP）を付ける。
+function hpRatioText(total, hp) {
+  if (typeof hp !== 'number' || hp <= 0 || typeof total !== 'number') return '';
+  const ratio = total / hp;
+  if (ratio >= 1) return 'HP以上';
+  const wari = Math.round(ratio * 10);
+  if (wari <= 0) return 'HPの1割未満';
+  return `HPの約${Math.min(wari, 9)}割`;
+}
+
+function ratioBarNode(total, hp, tone) {
+  if (typeof hp !== 'number' || hp <= 0 || typeof total !== 'number') return null;
+  const bar = el('div', 'est-bar');
+  const fill = el('div', `est-bar-fill${tone ? ` est-bar-${tone}` : ''}`);
+  fill.style.width = `${Math.min(100, Math.max(0, (total / hp) * 100))}%`;
+  bar.append(fill);
+  return bar;
+}
+
+function estimateMaterialWithBar(node, total, hp, tone) {
+  const wrap = el('div', 'est-material-wrap');
+  wrap.append(node);
+  const bar = ratioBarNode(total, hp, tone);
+  if (bar) wrap.append(bar);
+  return wrap;
 }
 
 function noteMarkEl() {
@@ -1212,30 +1241,42 @@ export function buildFormationEditor(vm, cb) {
     content.append(box);
   }
 
-  // (3.6) 受けダメージの見積もり（積4、2026-11-20）: 選択中の
-  // ステージの敵の攻撃を素で受けて、落ちる味方だけを出す。
-  // 前提はブロックの頭に固定で置く（判断の記録）。
+  // (3.6) 受けダメージの見積もり（積4、2026-11-20。2026-12-12
+  // 共通文法）: 選択中のステージの敵の攻撃を素で受けて、落ちる
+  // 味方だけを出す。シート側と同じ「結論1行→材料行＋割合帯」、
+  // 落ちる見込みは黄＋文字、防げる結論は良い=赤＋文字。
+  // 前提文は置かない（2026-12-12 ユーザー決定で削除）。
   if (vm.damageEstimate) {
     const est = vm.damageEstimate;
     const box = el('div', 'build-me');
-    box.append(el('div', 'build-me-title', `危険行動の被ダメージ見積もり（対 ${est.enemyName}）`));
-    box.append(el('div', 'flag-fit-note', est.premise));
+    box.append(el('h4', 'est-heading', `危険行動に対する見積もり（対 ${est.enemyName}）`));
     if (!est.attacksRead) {
       box.append(el('div', 'flag-fit-line', '敵の攻撃が文面から読めなかったため、この見積もりは出せない'));
     } else if (est.falls.length === 0) {
-      box.append(el('div', 'flag-fit-line', '一撃で落ちる味方はいない（見込み）'));
-      for (const line of damageEstimateSafeLines(est)) {
-        box.append(el('div', 'flag-fit-line', line));
-      }
+      box.append(el('p', 'confirm-spd-line est-conclusion', '一撃で落ちる味方はいない（見込み）'));
+      damageEstimateSafeLines(est).forEach((line, i) => {
+        if (i === 0 && est.closest) {
+          box.append(estimateMaterialWithBar(
+            el('div', 'flag-fit-line', line), est.closest.total, est.closest.allyHp, null));
+        } else {
+          box.append(el('div', 'flag-fit-line', line));
+        }
+      });
     } else {
       for (const fall of est.falls) {
-        const rowBox = el('div', 'flag-fit-row');
-        rowBox.append(el('div', 'flag-fit-head', `${fall.allyName}が落ちる見込み（HP${fall.hp}）`));
+        box.append(el('p', 'confirm-spd-line est-conclusion est-danger',
+          `${fall.allyName}が落ちる見込み（HP${fall.hp}）`));
         for (const hit of fall.hits) {
-          rowBox.append(el('div', 'flag-fit-line', damageEstimateHitText(hit)));
+          const ratio = hpRatioText(hit.total, fall.hp);
+          box.append(estimateMaterialWithBar(
+            el('div', 'flag-fit-line',
+              `${damageEstimateHitText(hit)}${ratio ? `（${ratio}）` : ''}`),
+            hit.total, fall.hp, 'danger'));
         }
-        box.append(rowBox);
       }
+    }
+    for (const line of est.prevention || []) {
+      box.append(el('p', 'confirm-spd-line est-prevention', line));
     }
     content.append(box);
   }

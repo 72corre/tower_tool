@@ -1709,7 +1709,18 @@ input, textarea, select { font-size: 16px; }
 .est-row-main { flex: 1 1 auto; }
 .est-row-dmg { flex: 0 1 auto; margin-left: auto; text-align: right; }
 .est-row-dmg-core { white-space: nowrap; }
-.est-premise { font-size: 12px; }
+/* 見積もり共通文法（2026-12-12）: 結論の色は評価軸（落ちる=危険の
+   黄 --danger-warn／倒せる・防げる=良い赤 --good）で、文字を必ず
+   併記する。割合帯は両節共通の部品で、意味は「1行動でHPのどれ
+   だけが減るか」。寸法は4pxグリッド（高さ8・角丸4・余白は半段2）。 */
+.est-danger { color: var(--danger-warn); }
+.est-good { color: var(--good); }
+.est-prevention { font-size: 16px; font-weight: 700; color: var(--good); margin: var(--sp-1) 0; line-height: 1.4; }
+.est-material-wrap { margin: 0 0 var(--sp-1); }
+.est-bar { height: 8px; border-radius: 4px; background: var(--surface-muted); margin: 2px 0 var(--sp-1); overflow: hidden; }
+.est-bar-fill { height: 100%; border-radius: 4px; background: var(--main); }
+.est-bar-danger { background: var(--danger-warn); }
+.est-bar-good { background: var(--good); }
 
 /* タグのチップ（棚卸し 5-6・5-10: カテゴリ別の色。文字が常に正） */
 .tag-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: var(--sp-1) 0 2px; }
